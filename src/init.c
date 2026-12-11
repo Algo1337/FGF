@@ -1,0 +1,90 @@
+#include "fslgui.h"
+
+public gui_t init_gui(int w, int h, const string title, u32 bg, const string font_path)
+{
+    App a;
+    memzero(&a, sizeof(_guiapp));
+    if(!glfwInit())
+        return NULL;
+
+    glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
+    a.window = glfwCreateWindow(w, h, title, NULL, NULL);
+    if(!a.window)
+        return NULL;
+
+    glfwMakeContextCurrent(a.window);
+    glViewport(0, 0, w, h);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0, w, h, 0, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+
+    a.size.x = w;
+    a.size.y = h;
+    a.background = bg;
+    a.controls = allocate(0, sizeof(control_t *));
+    a.cc = 0;
+
+    load_font(font_path);
+    create_font();
+
+    return to_heap(&a, sizeof(_guiapp));;
+}
+
+public int find_hovering_control(gui_t app, location_t cursor)
+{
+    if(!app)
+        return -1;
+
+    for(int i = 0; i < app->cc; i++)
+    {
+        if(is_hovering(app->controls[i], cursor.x, cursor.y))
+            return i;
+    }
+
+    return -1;
+}
+
+public int find_control(gui_t app, string id)
+{
+    if(!app || !id)
+        return -1;
+
+    for(int i = 0; i < app->cc; i++)
+    {
+        if(str_cmp(app->controls[i]->id, id))
+            return i;
+    }
+
+    return -1;
+}
+
+public bool append_control(gui_t app, control_t c)
+{
+    if(!app || !c)
+        return false;
+        
+    app->controls[app->cc++] = c;
+    app->controls = reallocate(app->controls, sizeof(control_t *) * (app->cc + 1));
+
+    return true;
+}
+
+public fn run_gui(gui_t app, void (*update)())
+{
+    while(!glfwWindowShouldClose(app->window))
+    {
+        update(app);
+
+        glfwSwapBuffers(app->window);
+        glfwPollEvents();
+    }
+}
+
+public fn close_gui(gui_t app)
+{
+    glfwDestroyWindow(app->window);
+    glfwTerminate();
+    _pfree(app);
+}
