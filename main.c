@@ -29,8 +29,13 @@ void update_window(gui_t app)
             found = i;
         }
 
-        if(_APP_->controls[i]->type == fsl_box &&_APP_->controls[i]->visible)
-            draw_content(_APP_->controls[i]);
+        if(_APP_->controls[i]->type == fsl_box &&_APP_->controls[i]->visible) {
+            if(_APP_->controls[i]->hover_color && is_hovering(_APP_->controls[i], xx, yy)) {
+                draw_content(_APP_->controls[i], _APP_->controls[i]->hover_color);
+            } else {
+                draw_content(_APP_->controls[i], _APP_->controls[i]->background);
+            }
+        }
 
         if(_APP_->controls[i]->type == fsl_text &&_APP_->controls[i]->visible && _APP_->controls[i]->buffer)
             gui_draw_text(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y);
@@ -81,6 +86,7 @@ int main()
     uninit_mem();
     set_heap_sz(_HEAP_PAGE_ * 20);
     init_mem();
+    
     gui_t a = init_gui(300, 180, "Samsung App", 0x00171717, "assets/arial.ttf");
     if(!a)
         return 1;
@@ -93,18 +99,19 @@ int main()
     a->controls[0]->buffer = str_dup("TV Control");
 
     /* IP Address Textbox */
-    append_control(a, create_control(fsl_box, "ip_addr_txtbox", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00505050, 0));
+    append_control(a, create_control(fsl_box, "ip_addr_txtbox", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00171717, 0));
     append_control(a, create_control(fsl_text, "ip_addr_txt_field", (sz_t){0}, (location_t){20, a->controls[1]->location.y + 25}, 0, 0));
     a->controls[2]->buffer = str_dup("IP Address");
 
     /* Textbox Borders */
-    append_control(a, create_control(fsl_box, "ip_addr_top_border", (sz_t){a->controls[1]->size.x, 5}, (location_t){a->controls[1]->location.x, a->controls[1]->location.y}, 0x00FF0000, 3));
-    append_control(a, create_control(fsl_box, "ip_addr_left_border", (sz_t){5, a->controls[1]->size.y}, (location_t){a->controls[1]->location.x, a->controls[1]->location.y}, 0x00FF0000, 3));
-    append_control(a, create_control(fsl_box, "ip_addr_right_border", (sz_t){5, a->controls[1]->size.y}, (location_t){a->controls[1]->location.x + a->controls[1]->size.x - 5, a->controls[1]->location.y}, 0x00FF0000, 3));
-    append_control(a, create_control(fsl_box, "ip_addr_bottom_border", (sz_t){a->controls[1]->size.x, 5}, (location_t){a->controls[1]->location.x, a->controls[1]->location.y + a->controls[1]->size.y - 2}, 0x00FF0000, 3));
+    append_control(a, create_control(fsl_box, "ip_addr_top_border", (sz_t){a->controls[1]->size.x, 5}, (location_t){a->controls[1]->location.x, a->controls[1]->location.y}, 0x00505050, 3));
+    append_control(a, create_control(fsl_box, "ip_addr_left_border", (sz_t){5, a->controls[1]->size.y}, (location_t){a->controls[1]->location.x, a->controls[1]->location.y}, 0x00505050, 3));
+    append_control(a, create_control(fsl_box, "ip_addr_right_border", (sz_t){5, a->controls[1]->size.y}, (location_t){a->controls[1]->location.x + a->controls[1]->size.x - 5, a->controls[1]->location.y}, 0x00505050, 3));
+    append_control(a, create_control(fsl_box, "ip_addr_bottom_border", (sz_t){a->controls[1]->size.x, 5}, (location_t){a->controls[1]->location.x, a->controls[1]->location.y + a->controls[1]->size.y - 2}, 0x00505050, 3));
 
     /* Connect Button */
-    append_control(a, create_control(fsl_button, "connect_btn", (sz_t){a->controls[1]->size.x - 50, a->controls[1]->size.y}, (location_t){a->controls[1]->location.x + 20, a->controls[1]->location.y + a->controls[1]->size.y + 20}, 0x00505050, 8));
+    append_control(a, create_control(fsl_box, "connect_btn", (sz_t){a->controls[1]->size.x - 50, a->controls[1]->size.y + 5}, (location_t){a->controls[1]->location.x + 20, a->controls[1]->location.y + a->controls[1]->size.y + 20}, 0x00242424, 8));
+    a->controls[7]->hover_color = 0x00505050;
     append_control(a, create_control(fsl_text, "connect_label", (sz_t){0}, (location_t){110, a->controls[7]->location.y + 23}, 0, 0));
     a->controls[8]->buffer = str_dup("Connect");
 

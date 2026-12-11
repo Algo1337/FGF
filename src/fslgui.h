@@ -75,7 +75,7 @@ public fn           close_gui(gui_t app);
 
 // control.c
 public control_t    create_control(ctrl_t typ, string id, sz_t size, location_t position, rgb_t bg, int r);
-public fn           draw_content(control_t b);
+public fn           draw_content(control_t b, rgb_t color);
 public bool         is_hovering(control_t b, int x, int y);
 
 // font.c

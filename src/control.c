@@ -11,16 +11,17 @@ control_t create_control(ctrl_t typ, string id, sz_t size, location_t position, 
         .sig = 0,
         .buffer = allocate(0, 1024),
         .radius = r,
-        .visible = true
+        .visible = true,
+        .hover_color = 0
     }, sizeof(_control));
 }
 
-public fn draw_content(control_t b)
+public fn draw_content(control_t b, rgb_t color)
 {
     glColor3ub(
-        (b->background >> 16) & 0xFF,
-        (b->background >>  8) & 0xFF,
-        b->background & 0xFF
+        (color >> 16) & 0xFF,
+        (color >>  8) & 0xFF,
+        color & 0xFF
     );
 
     int x = b->location.x;

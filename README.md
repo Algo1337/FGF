@@ -1,4 +1,4 @@
 <div aligned="center">
     <h1>FGF</h1>
-    <p>A Graphicla User Interface Framework</p>
+    <p>A Graphical User Interface Framework</p>
 </div>
