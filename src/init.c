@@ -71,6 +71,20 @@ public bool append_control(gui_t app, control_t c)
     return true;
 }
 
+public bool append_element(gui_t app, element_t e)
+{
+    if(!app || !e)
+        return false;
+
+    app->controls[app->cc++] = e->control;
+    app->controls = reallocate(app->controls, sizeof(control_t *) * (app->cc + 1));
+
+    app->controls[app->cc++] = e->sub;
+    app->controls = reallocate(app->controls, sizeof(control_t *) * (app->cc + 1));
+
+    return true;
+}
+
 public fn run_gui(gui_t app, void (*update)())
 {
     while(!glfwWindowShouldClose(app->window))

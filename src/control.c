@@ -4,7 +4,7 @@ control_t create_control(ctrl_t typ, string id, sz_t size, location_t position, 
 {
     return to_heap(&(_control){
         .type = typ,
-        .id = id,
+        .id = str_dup(id),
         .location = position,
         .size = size,
         .background = bg,
@@ -80,3 +80,17 @@ public fn draw_content(control_t b, rgb_t color)
 
 public bool is_hovering(control_t b, int x, int y)
 { return x > b->location.x && x < b->location.x + b->size.x && y > b->location.y && y < b->location.y + b->size.y; }
+
+public fn control_destruct(control_t c)
+{
+    if(!c)
+        return;
+
+    if(c->id)
+        _pfree(c->id);
+
+    if(c->buffer)
+        _pfree(c->buffer);
+
+    _pfree(c);
+}

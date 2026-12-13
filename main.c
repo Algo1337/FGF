@@ -29,7 +29,7 @@ void update_window(gui_t app)
             found = i;
         }
 
-        if(_APP_->controls[i]->type == fsl_box &&_APP_->controls[i]->visible) {
+        if((_APP_->controls[i]->type == fsl_box || _APP_->controls[i]->type == fsl_textbox) &&_APP_->controls[i]->visible) {
             if(_APP_->controls[i]->hover_color && is_hovering(_APP_->controls[i], xx, yy)) {
                 draw_content(_APP_->controls[i], _APP_->controls[i]->hover_color);
             } else {
@@ -59,12 +59,18 @@ void handle_key(gui_window window, int button, int action, int mods)
         {
             if(_APP_->focused) {
                 _printf("Clicked On: %s\n", _APP_->focused->id);
-
-                int pos = 0;
-                if((pos = find_hovering_control(_APP_, (location_t){(int)x, (int)y})) > -1)
-                {
-
-                } 
+                if(str_cmp(_APP_->focused->id, "connect_btn")) {
+                    if(_APP_->focused->sig)
+                    {
+                        _APP_->focused->sig = 0;
+                        memzero(_APP_->controls[_APP_->cc - 3]->buffer + 8, 17);
+                        mem_cpy(_APP_->controls[_APP_->cc - 3]->buffer + 8, "Off", 3);
+                    } else {
+                        _APP_->focused->sig = 1;
+                        memzero(_APP_->controls[_APP_->cc - 3]->buffer + 8, 17);
+                        mem_cpy(_APP_->controls[_APP_->cc - 3]->buffer + 8, "On", 2);
+                    }
+                }
             } else if((int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y)
             {
                 println("Hovering over GUI");
@@ -87,7 +93,7 @@ int main()
     set_heap_sz(_HEAP_PAGE_ * 20);
     init_mem();
     
-    gui_t a = init_gui(300, 180, "Samsung App", 0x00171717, "assets/arial.ttf");
+    gui_t a = init_gui(300, 280, "Samsung App", 0x00171717, "assets/arial.ttf");
     if(!a)
         return 1;
 
@@ -116,10 +122,16 @@ int main()
     a->controls[8]->buffer = str_dup("Connect");
 
     append_control(a, create_control(fsl_text, "status_label", (sz_t){0}, (location_t){105, a->controls[8]->location.y + 40}, 0, 0));
-    a->controls[a->cc - 1]->buffer = DICK;
-    mem_cpy(a->controls[a->cc - 1]->buffer, "Status: N/A", 11);
+    a->controls[a->cc - 1]->buffer = allocate(0, 25);
+    mem_cpy(a->controls[a->cc - 1]->buffer, "Status: Off", 11);
 
     IP_ADDR_TXTBOX = a->controls[1];
+
+    append_element(a, create_textbox("dick", (sz_t){a->size.x - 30, 50}, (location_t){15, a->size.y - 60}, 0x00FF0000, 3));
+    a->controls[a->cc - 1]->buffer = "TEST";
+    a->controls[a->cc - 1]->location.y += 15;
+    a->controls[a->cc - 1]->location.x = a->controls[a->cc - 1]->size.x / 2;
+
     glfwSetMouseButtonCallback(a->window, handle_key);
 
     _APP_ = a;

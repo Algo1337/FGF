@@ -21,7 +21,8 @@ typedef enum
     fsl_null = 0,
     fsl_box,
     fsl_text,
-    fsl_button
+    fsl_button,
+    fsl_textbox
 } ctrl_t;
 
 typedef struct { int x, y; } _pos;
@@ -46,9 +47,16 @@ typedef struct
 
 typedef _control *control_t;
 typedef _control **controls_t;
-
-typedef _control btn;
 typedef _control *btn_t;
+
+typedef struct
+{
+    control_t   control;
+    control_t   sub;
+} _element;
+
+typedef _element *element_t;
+typedef _element **elements_t;
 
 typedef struct 
 {
@@ -70,6 +78,7 @@ public gui_t        init_gui(int w, int h, const string title, u32 bg, const str
 public int          find_hovering_control(gui_t app, location_t cursor);
 public int          find_control(gui_t app, string id);
 public bool         append_control(gui_t app, control_t c);
+public bool         append_element(gui_t app, element_t e);
 public fn           run_gui(gui_t app, void (*update)());
 public fn           close_gui(gui_t app);
 
@@ -77,6 +86,12 @@ public fn           close_gui(gui_t app);
 public control_t    create_control(ctrl_t typ, string id, sz_t size, location_t position, rgb_t bg, int r);
 public fn           draw_content(control_t b, rgb_t color);
 public bool         is_hovering(control_t b, int x, int y);
+public fn           control_destruct(control_t c);
+
+// element.c
+public element_t    create_textbox(string id, sz_t size, location_t position, rgb_t bg, int r);
+public bool         change_txtbox_field(element_t b, string q);
+public fn           btn_destruct(element_t b);
 
 // font.c
 public fn           load_font(const string path);
