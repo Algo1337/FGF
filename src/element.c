@@ -14,9 +14,10 @@ public element_t create_textbox(string id, sz_t size, location_t position, rgb_t
         memzero(buff, len + 7);
         mem_cpy(buff, id, len);
         mem_cpy(buff + len, "_value", 6);
+        e->sub = create_control(fsl_text, buff, size, (location_t){position.x, position.y}, bg, r);
+    } else {
+        e->sub = create_control(fsl_text, id, size, (location_t){position.x, position.y}, bg, r);
     }
-
-    e->sub = create_control(fsl_text, id, size, (location_t){position.x, position.y + 16}, bg, r);
     return e;
 }
 

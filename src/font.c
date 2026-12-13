@@ -75,14 +75,17 @@ public fn create_font()
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-public fn gui_draw_text(const char *text, float x, float y)
+public fn gui_draw_text(const char *text, float x, float y, rgb_t color)
 {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, font_texture);
-
-    glColor3f(1, 1, 1);
+    glColor3ub(
+        (color >> 16) & 0xFF,
+        (color >>  8) & 0xFF,
+        color & 0xFF
+    );
 
     glBegin(GL_QUADS);
 

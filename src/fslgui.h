@@ -39,6 +39,7 @@ typedef struct
     rgb_t       background;
     u32         radius;
     bool        visible;
+    rgb_t       color;
     rgb_t       hover_color;
 
     int         sig;
@@ -96,7 +97,7 @@ public fn           btn_destruct(element_t b);
 // font.c
 public fn           load_font(const string path);
 public fn           create_font();
-public fn           gui_draw_text(const char *text, float x, float y);
+public fn           gui_draw_text(const char *text, float x, float y, rgb_t color);
 
 // utils.c
 public fn           ClearColor(u32 color);
