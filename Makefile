@@ -6,7 +6,8 @@ compile:
 	gcc src/*.c src/elements/*.c -c
 	ar rcs libfgf.a *.o
 	rm *.o
-	mv libfgf.a /usr/lib
+	mv libfgf.a build/
+	cp build/libfgf.a /usr/lib
 	cp assets/third_party_libs/fsl_glfw.so /usr/lib/libfsl_glfw.so 
 	cp src/fslgui.h /usr/include/
 
