@@ -1,6 +1,6 @@
-#include "fslgui.h"
+#include "../fslgui.h"
 
-public element_t create_textbox(string id, sz_t size, location_t position, rgb_t bg, int r)
+public element_t create_textbox(string id, sz_t size, location_t position, rgb_t bg, rgb_t txt_color, int r)
 {
     element_t e = allocate(0, sizeof(_element));
 
@@ -16,9 +16,15 @@ public element_t create_textbox(string id, sz_t size, location_t position, rgb_t
         mem_cpy(buff + len, "_value", 6);
         e->sub = create_control(fsl_text, buff, size, (location_t){position.x, position.y}, bg, r);
     } else {
-        e->sub = create_control(fsl_text, id, size, (location_t){position.x, position.y}, bg, r);
+        e->sub = create_control(fsl_text, id, size, (location_t){position.x, position.y - 15}, bg, r);
     }
     return e;
+}
+
+/* Click Default Behavior */
+public fn click_default_behavior()
+{
+
 }
 
 public bool change_txtbox_field(element_t b, string q)

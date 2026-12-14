@@ -81,7 +81,7 @@ public fn gui_draw_text(const char *text, float x, float y, rgb_t color)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, font_texture);
-    glColor3ub(
+    glColor3f(
         (color >> 16) & 0xFF,
         (color >>  8) & 0xFF,
         color & 0xFF
@@ -115,6 +115,65 @@ public fn gui_draw_text(const char *text, float x, float y, rgb_t color)
         }
 
         text++;
+    }
+
+    glEnd();
+
+    glDisable(GL_TEXTURE_2D);
+}
+
+public fn gui_draw_text_gradient(const char *text, float x, float y, rgb_t start_color, rgb_t end_color)
+{
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, font_texture);
+
+    int length = strlen(text);
+    int index = 0;
+
+    glBegin(GL_QUADS);
+
+    while(*text)
+    {
+        if(*text >= FIRST_CHAR && *text < FIRST_CHAR + CHAR_COUNT)
+        {
+            float t = length > 1 ? (float)index / (length - 1) : 0.0f;
+
+            float r = (((start_color >> 16) & 0xFF) * (1.0f - t) +
+                       ((end_color   >> 16) & 0xFF) * t) / 255.0f;
+
+            float g = (((start_color >> 8) & 0xFF) * (1.0f - t) +
+                       ((end_color   >> 8) & 0xFF) * t) / 255.0f;
+
+            float b = ((start_color & 0xFF) * (1.0f - t) +
+                       (end_color   & 0xFF) * t) / 255.0f;
+
+            glColor3f(r, g, b);
+
+            stbtt_aligned_quad q;
+
+            stbtt_GetBakedQuad(
+                chars, 512, 512,
+                *text - FIRST_CHAR,
+                &x, &y, &q, 1
+            );
+
+            glTexCoord2f(q.s0, q.t0);
+            glVertex2f(q.x0, q.y0);
+
+            glTexCoord2f(q.s1, q.t0);
+            glVertex2f(q.x1, q.y0);
+
+            glTexCoord2f(q.s1, q.t1);
+            glVertex2f(q.x1, q.y1);
+
+            glTexCoord2f(q.s0, q.t1);
+            glVertex2f(q.x0, q.y1);
+        }
+
+        text++;
+        index++;
     }
 
     glEnd();

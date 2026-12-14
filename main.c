@@ -10,6 +10,7 @@ int TICKS = 0;
 control_t IP_ADDR_TXTBOX = NULL;
 GLFWcursor *arrow;
 GLFWcursor *hand;
+GLFWcursor *text;
 
 void update_window(gui_t app)
 {
@@ -38,7 +39,13 @@ void update_window(gui_t app)
         }
 
         if(_APP_->controls[i]->type == fsl_text &&_APP_->controls[i]->visible && _APP_->controls[i]->buffer)
-            gui_draw_text(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y + 16, _APP_->controls[i]->background);
+            if(_APP_->controls[i]->hover_color > 0x00100000 && is_hovering(_APP_->controls[i], xx, yy)) {
+                gui_draw_text(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y + 16, _APP_->controls[i]->hover_color);
+            } else if(_APP_->controls[i]->end_grad > 0x00100000) {
+                gui_draw_text_gradient(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y + 16, _APP_->controls[i]->background, _APP_->controls[i]->end_grad);
+            }else {
+                gui_draw_text(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y + 16, _APP_->controls[i]->background);
+            }
     }
 
     if(found == -1)
@@ -99,6 +106,7 @@ int main()
 
     arrow = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
     hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
+    text  = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
 
     /* TV Control */
     append_control(a, create_control(fsl_text, "title", (sz_t){0}, (location_t){105, 15}, 0x00FFFFFF, 0));
@@ -117,25 +125,34 @@ int main()
 
     /* Connect Button */
     append_control(a, create_control(fsl_box, "connect_btn", (sz_t){a->controls[1]->size.x - 50, a->controls[1]->size.y + 5}, (location_t){a->controls[1]->location.x + 20, a->controls[1]->location.y + a->controls[1]->size.y + 20}, 0x00242424, 8));
-    a->controls[7]->hover_color = 0x00505050;
-    append_control(a, create_control(fsl_text, "connect_label", (sz_t){0}, (location_t){110, a->controls[7]->location.y + 23}, 0x00FFFFFF, 0));
-    a->controls[8]->buffer = str_dup("Connect");
+    a->controls[a->cc - 1]->hover_color = 0x00505050;
+    append_control(a, create_control(fsl_text, "connect_label", (sz_t){0}, (location_t){110, a->controls[7]->location.y + 10}, 0x00FFFFFF, 0));
+    a->controls[a->cc - 1]->buffer = str_dup("Connect");
 
-    append_control(a, create_control(fsl_text, "status_label", (sz_t){0}, (location_t){105, a->controls[8]->location.y + 40}, 0x00FFFFFF, 0));
+    append_control(a, create_control(fsl_text, "status_label", (sz_t){0}, (location_t){100, a->controls[8]->location.y + 40}, 0x00FFFFFF, 0));
     a->controls[a->cc - 1]->buffer = allocate(0, 25);
     mem_cpy(a->controls[a->cc - 1]->buffer, "Status: Off", 11);
 
     IP_ADDR_TXTBOX = a->controls[1];
 
-    append_element(a, create_textbox("dick", (sz_t){a->size.x - 30, 50}, (location_t){15, a->size.y - 60}, 0x00000000, 3));
-    a->controls[a->cc - 1]->buffer = "TEST";
+    append_element(a, create_textbox("dick", (sz_t){a->size.x - 30, 50}, (location_t){15, a->size.y - 60}, 0x00000000, 0x00FF0000, 7));
+    a->controls[a->cc - 1]->buffer = "TEST BUTTON";
     a->controls[a->cc - 1]->location.y += 15;
-    a->controls[a->cc - 1]->location.x = a->controls[a->cc - 1]->size.x / 2 - 2;
-    a->controls[a->cc - 1]->color = 0x00FF0000;
+    printi(a->size.x), println(NULL);
+    printi(a->controls[a->cc - 1]->location.y), println(NULL);
+    printi(a->controls[a->cc - 1]->location.x), println(NULL);
+
+    int CENTER = (a->size.x / 2);
+    a->controls[a->cc - 1]->location.x += (a->controls[a->cc - 1]->size.x / 2);
+    a->controls[a->cc - 1]->location.x -= _str_len(a->controls[a->cc - 1]->buffer) * 6;
+    printi(a->size.x), println(NULL);
+    printi(a->controls[a->cc - 1]->location.y), println(NULL);
+    printi(a->controls[a->cc - 1]->location.x), println(NULL);
     a->controls[a->cc - 1]->background = 0x00FF0000;
-    a->controls[a->cc - 1]->hover_color = 0x00000000;
+    a->controls[a->cc - 1]->hover_color = 0x00FFFFFF;
+    a->controls[a->cc - 1]->end_grad = 0x00FFFFFF;
     a->controls[a->cc - 1]->size.x = 200;
-    a->controls[a->cc - 1]->size.y = 20;
+    a->controls[a->cc - 1]->size.y = 25;
 
     glfwSetMouseButtonCallback(a->window, handle_key);
 
