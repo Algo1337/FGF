@@ -46,6 +46,9 @@ typedef struct
 
     int         sig;
     string      buffer;
+
+    void        (*OnClick)();
+    void        (*OnHover)();
 } _control;
 
 typedef _control *control_t;
@@ -67,7 +70,7 @@ typedef struct
     rgb_t       background;
     sz_t        size;
     location_t  location;
-    control_t   hovering;
+    bool        hovering;
     control_t   focused;
     controls_t  controls;
     len_t       cc; // control count

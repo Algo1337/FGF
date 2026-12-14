@@ -26,8 +26,11 @@ public gui_t init_gui(int w, int h, const string title, u32 bg, const string fon
     a.controls = allocate(0, sizeof(control_t *));
     a.cc = 0;
 
-    load_font(font_path);
-    create_font();
+    if(font_path)
+    {
+        load_font(font_path);
+        create_font();
+    }
 
     return to_heap(&a, sizeof(_guiapp));;
 }
@@ -89,7 +92,8 @@ public fn run_gui(gui_t app, void (*update)())
 {
     while(!glfwWindowShouldClose(app->window))
     {
-        update(app);
+        if(update)
+            update(app);
 
         glfwSwapBuffers(app->window);
         glfwPollEvents();

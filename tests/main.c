@@ -27,6 +27,9 @@ void update_window(gui_t app)
     {
         if(is_hovering(_APP_->controls[i], xx, yy)) {
             _APP_->focused = _APP_->controls[i];
+            if(_APP_->focused->OnHover)
+                _APP_->focused->OnHover(_APP_->focused);
+                
             found = i;
         }
 
@@ -48,10 +51,13 @@ void update_window(gui_t app)
             }
     }
 
-    if(found == -1)
+    if(found == -1 && (int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y) {
+        _APP_->hovering = true;
+    } else if(found == -1) {
+        _APP_->hovering = false;
         _APP_->focused = NULL;
+    }
 
-    _usleep(30000);
     TICKS++;
 }
 
@@ -100,7 +106,7 @@ int main()
     set_heap_sz(_HEAP_PAGE_ * 20);
     init_mem();
     
-    gui_t a = init_gui(300, 280, "Samsung App", 0x00171717, "assets/arial.ttf");
+    gui_t a = init_gui(300, 280, "Samsung App", 0x00171717, "assets/fonts/arial.ttf");
     if(!a)
         return 1;
 
