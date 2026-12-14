@@ -138,16 +138,10 @@ int main()
     append_element(a, create_textbox("dick", (sz_t){a->size.x - 30, 50}, (location_t){15, a->size.y - 60}, 0x00000000, 0x00FF0000, 7));
     a->controls[a->cc - 1]->buffer = "TEST BUTTON";
     a->controls[a->cc - 1]->location.y += 15;
-    printi(a->size.x), println(NULL);
-    printi(a->controls[a->cc - 1]->location.y), println(NULL);
-    printi(a->controls[a->cc - 1]->location.x), println(NULL);
 
     int CENTER = (a->size.x / 2);
     a->controls[a->cc - 1]->location.x += (a->controls[a->cc - 1]->size.x / 2);
     a->controls[a->cc - 1]->location.x -= _str_len(a->controls[a->cc - 1]->buffer) * 6;
-    printi(a->size.x), println(NULL);
-    printi(a->controls[a->cc - 1]->location.y), println(NULL);
-    printi(a->controls[a->cc - 1]->location.x), println(NULL);
     a->controls[a->cc - 1]->background = 0x00FF0000;
     a->controls[a->cc - 1]->hover_color = 0x00FFFFFF;
     a->controls[a->cc - 1]->end_grad = 0x00FFFFFF;
