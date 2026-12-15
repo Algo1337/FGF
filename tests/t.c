@@ -102,6 +102,11 @@ void handle_mouse(gui_window window, int button, int action, int mods)
         {
             if(_APP_->focused) {
                 _printf("Released On: %s\n", _APP_->focused->id);
+                if(_APP_->focused->OnClick)
+                    _APP_->focused->OnClick(_APP_->focused);
+            } else if((int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y)
+            {
+                println("Hovering over GUI");
             }
         }
     }

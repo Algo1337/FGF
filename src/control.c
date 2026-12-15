@@ -15,8 +15,9 @@ control_t create_control(ctrl_t typ, string id, sz_t size, location_t position, 
         .radius = r,
         .visible = true,
         .hover_color = 0,
-        .OnHover = 0,
         .OnClick = 0,
+        .OnRelease = 0,
+        .OnHover = 0,
         .OnLeave = 0
     }, sizeof(_control));
 }
