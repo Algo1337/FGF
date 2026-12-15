@@ -51,6 +51,8 @@ typedef struct
     void        (*OnRelease)();
     int         (*OnHover)();
     int         (*OnLeave)();
+
+    void        (*OnKeyPress)();
 } _control;
 
 typedef _control *control_t;
@@ -72,7 +74,7 @@ typedef struct
     rgb_t       background;
     sz_t        size;
     location_t  location;
-    bool        hovering;
+    control_t   hovering;
     control_t   focused;
     controls_t  controls;
     len_t       cc; // control count

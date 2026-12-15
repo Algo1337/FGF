@@ -40,9 +40,9 @@ public int find_hovering_control(gui_t app, location_t cursor)
     if(!app)
         return -1;
 
-    for(int i = 0; i < app->cc; i++)
+    for(int i = app->cc; i != 0; i--)
     {
-        if(is_hovering(app->controls[i], cursor.x, cursor.y))
+        if(app->controls[i]->visible && is_hovering(app->controls[i], cursor.x, cursor.y))
             return i;
     }
 
