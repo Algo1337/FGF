@@ -181,6 +181,7 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
     _APP_->controls[pos + 2]->location.x = gui_text_width(_APP_->controls[pos + 1]->buffer) + 20;
 }
 
+/* On Hover */
 int cursor_on_hover(gui_t app, control_t c)
 {
     _printf(">> Hovering %s -> %s\n", c->id, _APP_->controls[2]->id);
@@ -202,6 +203,7 @@ int cursor_on_hover(gui_t app, control_t c)
     return 1;
 }
 
+/* Leave Hover */
 int cursor_on_leave(gui_t app, control_t c)
 {
     draw_content(c, c->background);
