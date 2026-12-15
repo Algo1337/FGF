@@ -185,6 +185,16 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
     _APP_->controls[pos + 2]->location.x = gui_text_width(_APP_->controls[pos + 1]->buffer) + 20;
 }
 
+void textbox_field_on_hover(control_t c)
+{
+    _printf("Hovering %s\n", c->id);
+}
+
+void textbox_field_on_click(control_t c)
+{
+    _printf("Clicked %s\n", c->id);
+}
+
 int main()
 {
     last_tick = glfwGetTime();
@@ -204,6 +214,8 @@ int main()
         fsl_text, "text_field", (sz_t){145, 30}, 
         (location_t){20, a->controls[0]->location.y + 6}, 0x00FF0000, 0
     ));
+    a->controls[1]->OnHover = textbox_field_on_hover;
+    a->controls[1]->OnHover = textbox_field_on_hover;
     
     append_control(a, create_control(
         fsl_box, "cursor", (sz_t){2, 23}, 
