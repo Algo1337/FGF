@@ -48,7 +48,8 @@ typedef struct
     string      buffer;
 
     void        (*OnClick)();
-    void        (*OnHover)();
+    int         (*OnHover)();
+    int         (*OnLeave)();
 } _control;
 
 typedef _control *control_t;

@@ -28,41 +28,24 @@ public fn handle_window(gui_t a)
 
     int found = -1;
     for(int i = 0; a->controls[i] != NULL; i++)
-    {
-        double now = glfwGetTime();
-        
+    {        
         if(is_hovering(a->controls[i], xx, yy)) {
             a->focused = a->controls[i];
-            if(_APP_->focused->OnHover)
-                _APP_->focused->OnHover(_APP_->focused);
-
-            found = i;
-        }
-
-        if(str_cmp(a->controls[i]->id, "cursor"))
-        {
-            if(_APP_->focused != a->controls[i - 1]) continue;
-            if(now - last_tick >= 1.0)
-            {
-                last_tick = now;
-                a->controls[i]->visible = !a->controls[i]->visible;
-
-                println(a->controls[i]->visible ? "ON" : "OFF");
+            if(_APP_->focused->OnHover) {
+                if(_APP_->focused->OnHover(_APP_, _APP_->focused)) {
+                    println("SKIPPING");
+                    continue;
+                }
             }
 
-            draw_content(a->controls[i],
-                a->controls[i]->visible ? a->controls[i]->background : a->controls[0]->background
-            );
-            continue;
-        }
-
-        if((a->controls[i]->type == fsl_box || a->controls[i]->type == fsl_textbox) && a->controls[i]->visible) {
-            if(a->controls[i]->hover_color && is_hovering(a->controls[i], xx, yy)) {
-                draw_content(a->controls[i], a->controls[i]->hover_color);
-                glfwSetCursor(a->window, hand);
-            } else {
-                draw_content(a->controls[i], a->controls[i]->background);
-                glfwSetCursor(a->window, arrow);
+            found = i;
+        } else {
+            if(a->controls[i]->OnLeave)
+            {
+                if(a->controls[i]->OnLeave(_APP_, a->controls[i]))
+                {
+                    continue;
+                }
             }
         }
 
@@ -74,11 +57,19 @@ public fn handle_window(gui_t a)
             }else {
                 gui_draw_text(a->controls[i]->buffer, a->controls[i]->location.x, a->controls[i]->location.y + 16, a->controls[i]->background);
             }
+
+            continue;
+        }
+
+
+        if(a->controls[i]->visible) {
+            draw_content(a->controls[i], a->controls[i]->background);
         }
     }
 
     if(found == -1 && (int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y) {
         _APP_->hovering = true;
+        _APP_->focused = NULL;
     } else if(found == -1) {
         _APP_->hovering = false;
         _APP_->focused = NULL;
@@ -185,16 +176,51 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
     _APP_->controls[pos + 2]->location.x = gui_text_width(_APP_->controls[pos + 1]->buffer) + 20;
 }
 
-void textbox_field_on_hover(control_t c)
+int cursor_on_hover(gui_t app, control_t c)
 {
-    _printf("Hovering %s\n", c->id);
+    _printf(">> Hovering %s -> %s\n", c->id, _APP_->controls[2]->id);
+    double now = glfwGetTime();
+    if(now - last_tick >= 1.0)
+    {
+        println("CursorHover");
+        last_tick = now;
+        _APP_->controls[2]->visible = !_APP_->controls[2]->visible;
+
+        println(_APP_->controls[2]->visible ? "ON" : "OFF");
+    }
+
+    draw_content(_APP_->controls[2],
+        _APP_->controls[2]->visible ? _APP_->controls[2]->background : _APP_->controls[0]->background
+    );
+
+    draw_content(c, c->background);
+    return 1;
 }
 
-void textbox_field_on_click(control_t c)
+int cursor_on_leave(gui_t app, control_t c)
 {
-    _printf("Clicked %s\n", c->id);
+    draw_content(c, c->background);
+    return 1;
 }
 
+/* 
+    * OnHover Example *
+
+void Button_OnHover(gui_t app, control_t c)
+{
+    // adjust component or buffer etc
+    draw_content(c, c->background); // Draw Content
+    return 1;
+}
+
+    * OnClick Example *
+void Button_OnClick(gui_t app, control_t c)
+{
+    // adjust component or buffer etc
+    draw_content(c, c->background); //  // Draw Content
+    return 1;
+}
+*/
 int main()
 {
     last_tick = glfwGetTime();
@@ -214,17 +240,17 @@ int main()
         fsl_text, "text_field", (sz_t){145, 30}, 
         (location_t){20, a->controls[0]->location.y + 6}, 0x00FF0000, 0
     ));
-    a->controls[1]->OnHover = textbox_field_on_hover;
-    a->controls[1]->OnHover = textbox_field_on_hover;
+    a->controls[1]->buffer = str_dup("APPLICATION");
+    a->controls[1]->end_grad = 0x00EF6810;
     
     append_control(a, create_control(
         fsl_box, "cursor", (sz_t){2, 23}, 
         (location_t){a->controls[1]->location.x + a->controls[1]->size.x + 1, a->controls[1]->location.y - 4},
         0x00FFFFFF, 0
     ));
-    a->controls[1]->buffer = str_dup("APPLICATION");
-    a->controls[1]->end_grad = 0x00EF6810;
 
+    a->controls[0]->OnHover = cursor_on_hover;
+    a->controls[0]->OnLeave = cursor_on_leave;
     _APP_ = a;
     glfwSetMouseButtonCallback(a->window, handle_mouse);
     glfwSetKeyCallback(a->window, handle_key);

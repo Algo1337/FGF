@@ -14,7 +14,10 @@ control_t create_control(ctrl_t typ, string id, sz_t size, location_t position, 
         .buffer = allocate(0, 1024),
         .radius = r,
         .visible = true,
-        .hover_color = 0
+        .hover_color = 0,
+        .OnHover = 0,
+        .OnClick = 0,
+        .OnLeave = 0
     }, sizeof(_control));
 }
 
