@@ -44,7 +44,7 @@ typedef struct
     bool        gradient;
     rgb_t       end_grad;
 
-    int         sig;
+    u64         sig;
     string      buffer;
 
     void        (*OnClick)();
@@ -102,6 +102,7 @@ public fn           btn_destruct(element_t b);
 // font.c
 public fn           load_font(const string path);
 public fn           create_font();
+public int          gui_text_width(const char *text);
 public fn           gui_draw_text(const char *text, float x, float y, rgb_t color);
 public fn           gui_draw_text_gradient(const char *text, float x, float y, rgb_t start_color, rgb_t end_color);
 

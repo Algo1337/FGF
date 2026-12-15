@@ -14,6 +14,8 @@ GLFWcursor *text;
 gui_t _APP_ = NULL;
 
 int ppid = 0;
+u64 TICKS = 0;
+double last_tick;
 public fn handle_window(gui_t a)
 {
     ClearColor(a->background);
@@ -27,12 +29,31 @@ public fn handle_window(gui_t a)
     int found = -1;
     for(int i = 0; a->controls[i] != NULL; i++)
     {
+        double now = glfwGetTime();
+        
         if(is_hovering(a->controls[i], xx, yy)) {
             a->focused = a->controls[i];
             if(_APP_->focused->OnHover)
                 _APP_->focused->OnHover(_APP_->focused);
 
             found = i;
+        }
+
+        if(str_cmp(a->controls[i]->id, "cursor"))
+        {
+            if(_APP_->focused != a->controls[i - 1]) continue;
+            if(now - last_tick >= 1.0)
+            {
+                last_tick = now;
+                a->controls[i]->visible = !a->controls[i]->visible;
+
+                println(a->controls[i]->visible ? "ON" : "OFF");
+            }
+
+            draw_content(a->controls[i],
+                a->controls[i]->visible ? a->controls[i]->background : a->controls[0]->background
+            );
+            continue;
         }
 
         if((a->controls[i]->type == fsl_box || a->controls[i]->type == fsl_textbox) && a->controls[i]->visible) {
@@ -45,7 +66,7 @@ public fn handle_window(gui_t a)
             }
         }
 
-        if(a->controls[i]->type == fsl_text &&a->controls[i]->visible && a->controls[i]->buffer)
+        if(a->controls[i]->type == fsl_text &&a->controls[i]->visible && a->controls[i]->buffer) {
             if(a->controls[i]->hover_color > 0x00100000 && is_hovering(a->controls[i], xx, yy)) {
                 gui_draw_text(a->controls[i]->buffer, a->controls[i]->location.x, a->controls[i]->location.y + 16, a->controls[i]->hover_color);
             } else if(a->controls[i]->end_grad > 0x00100000) {
@@ -53,6 +74,7 @@ public fn handle_window(gui_t a)
             }else {
                 gui_draw_text(a->controls[i]->buffer, a->controls[i]->location.x, a->controls[i]->location.y + 16, a->controls[i]->background);
             }
+        }
     }
 
     if(found == -1 && (int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y) {
@@ -62,7 +84,7 @@ public fn handle_window(gui_t a)
         _APP_->focused = NULL;
     }
 
-    _usleep(30000);
+    // _usleep(30000);
 }
 
 void handle_mouse(gui_window window, int button, int action, int mods)
@@ -134,6 +156,8 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
     if(key == GLFW_KEY_BACKSPACE)
     {
         _APP_->controls[pos + 1]->buffer[len - 1] = '\0';
+        _APP_->controls[pos + 2]->location.x = gui_text_width(_APP_->controls[pos + 1]->buffer) + 20;
+        return;
     }
 
     if(is_capital_key_pressed(key))
@@ -157,17 +181,19 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
         _APP_->controls[pos + 1]->buffer[len] = key;
         println("Space Key Pressed");
     }
+    
+    _APP_->controls[pos + 2]->location.x = gui_text_width(_APP_->controls[pos + 1]->buffer) + 20;
 }
 
 int main()
 {
-
+    last_tick = glfwGetTime();
     uninit_mem();
     set_heap_sz(_HEAP_PAGE_ * 10);
     init_mem();
 
     ppid = __syscall__(0, 0, 0, 0, 0, 0, _SYS_GETPID);
-    gui_t a = init_gui(300, 100, "Textbox Test", 0x00000000, "FGF/assets/fonts/arial.ttf");
+    gui_t a = init_gui(300, 100, "Textbox Test", 0x00000000, "assets/fonts/arial.ttf");
 
     arrow = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
     hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
@@ -176,12 +202,12 @@ int main()
     append_control(a, create_control(fsl_textbox, "text_box", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00171717, 0));
     append_control(a, create_control(
         fsl_text, "text_field", (sz_t){145, 30}, 
-        (location_t){20, a->controls[0]->location.y + 8}, 0x00FF0000, 0
+        (location_t){20, a->controls[0]->location.y + 6}, 0x00FF0000, 0
     ));
     
     append_control(a, create_control(
-        fsl_box, "cursor", (sz_t){2, 17}, 
-        (location_t){a->controls[1]->location.x + a->controls[1]->size.x, a->controls[1]->location.y},
+        fsl_box, "cursor", (sz_t){2, 23}, 
+        (location_t){a->controls[1]->location.x + a->controls[1]->size.x + 1, a->controls[1]->location.y - 4},
         0x00FFFFFF, 0
     ));
     a->controls[1]->buffer = str_dup("APPLICATION");

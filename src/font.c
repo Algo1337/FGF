@@ -75,6 +75,30 @@ public fn create_font()
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
+public int gui_text_width(const char *text)
+{
+    float x = 0.0f;
+    float y = 0.0f;
+
+    while(*text)
+    {
+        if(*text >= FIRST_CHAR && *text < FIRST_CHAR + CHAR_COUNT)
+        {
+            stbtt_aligned_quad q;
+
+            stbtt_GetBakedQuad(
+                chars, 512, 512,
+                *text - FIRST_CHAR,
+                &x, &y, &q, 1
+            );
+        }
+
+        text++;
+    }
+
+    return x;
+}
+
 public fn gui_draw_text(const char *text, float x, float y, rgb_t color)
 {
     glEnable(GL_BLEND);
