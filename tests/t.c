@@ -298,8 +298,9 @@ int main()
         0x00FFFFFF, 0
     ));
 
-    a->controls[0]->OnHover = cursor_on_hover;
-    a->controls[0]->OnLeave = cursor_on_leave;
+    set_txtbox_hover_event(e, cursor_on_hover, cursor_on_leave);
+    // a->controls[0]->OnHover = cursor_on_hover;
+    // a->controls[0]->OnLeave = cursor_on_leave;
 
     a->controls[1]->OnKeyPress = textfield_key_press;
     a->controls[1]->OnClick = textfield_on_click;

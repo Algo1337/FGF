@@ -116,7 +116,7 @@ public fn           textbox_destruct(element_t b);
 public element_t    create_textbox(string id, sz_t size, location_t position, rgb_t bg, rgb_t txt_color, int r);
 public fn           set_text_sz(element_t e, sz_t size);
 public fn           change_color(element_t e, rgb_t color, rgb_t bg);
-
+public bool         set_txtbox_hover_event(element_t e, void (*on_hover)(), void (*on_leave)());
 public location_t   get_cursor_position(element_t e);
 public location_t   get_default_text_location(element_t e);
 public bool         change_txtbox_field(element_t b, string q);

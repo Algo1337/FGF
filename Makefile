@@ -21,3 +21,4 @@ compile:
 
 compile_examples:
 	gcc main.c -lfgf -lfsl -lglfw -lGL -lm -w
+	gcc t.c -lfgf -lfsl -lglfw -lGL -lm -w
