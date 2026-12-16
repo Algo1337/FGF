@@ -10,119 +10,6 @@ GLFWcursor *arrow;
 GLFWcursor *hand;
 GLFWcursor *text;
 
-int ppid = 0;
-double last_tick;
-gui_t _APP_ = NULL;
-public fn handle_window(gui_t a)
-{
-    ClearColor(a->background);
-    glClear(GL_COLOR_BUFFER_BIT);
-
-    double x, y;
-    glfwGetWindowPos(a->window, a->location.x, a->location.y);
-    glfwGetCursorPos(a->window, &x, &y);
-    u64 xx = (u64)x, yy = (u64)y;
-
-    int found = -1;
-    for(int i = 0; a->controls[i] != NULL; i++)
-    {        
-        if(a->controls[i]->visible && is_hovering(a->controls[i], xx, yy)) {
-            a->hovering = a->controls[i];
-            if(_APP_->hovering->OnHover) {
-                if(_APP_->hovering->OnHover(_APP_, _APP_->hovering)) {
-                    continue;
-                }
-            }
-
-            found = i;
-        } else {
-            if(a->controls[i]->visible && a->controls[i]->OnLeave)
-            {
-                if(a->controls[i]->OnLeave(_APP_, a->controls[i]))
-                {
-                    continue;
-                }
-            }
-        }
-
-        if(a->controls[i]->type == fsl_text &&a->controls[i]->visible && a->controls[i]->buffer) {
-            if(a->controls[i]->hover_color > 0x00100000 && is_hovering(a->controls[i], xx, yy)) {
-                gui_draw_text(a->controls[i]->buffer, a->controls[i]->location.x, a->controls[i]->location.y + 16, a->controls[i]->hover_color);
-            } else if(a->controls[i]->end_grad > 0x00100000) {
-                gui_draw_text_gradient(a->controls[i]->buffer, a->controls[i]->location.x, a->controls[i]->location.y + 16, a->controls[i]->background, a->controls[i]->end_grad);
-            }else {
-                gui_draw_text(a->controls[i]->buffer, a->controls[i]->location.x, a->controls[i]->location.y + 16, a->controls[i]->background);
-            }
-
-            continue;
-        }
-
-
-        if(a->controls[i]->visible) {
-            draw_content(a->controls[i], a->controls[i]->background);
-        }
-    }
-
-    if(found == -1 && (int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y) {
-        _APP_->hovering = NULL;
-    } else if(found == -1) {
-        _APP_->hovering = NULL;
-    }
-
-    // _usleep(30000);
-}
-
-void handle_mouse(gui_window window, int button, int action, int mods)
-{
-    double x, y;
-    glfwGetCursorPos(window, &x, &y);
-    u64 xx = (u64)x, yy = (u64)y;
-
-    if(action == GLFW_REPEAT) return;
-    if(button == GLFW_MOUSE_BUTTON_LEFT)
-    {
-        if(action == GLFW_PRESS)
-        {
-            int found = -1;
-            for(int i = 0; _APP_->controls[i] != NULL; i++)
-            {        
-                if(_APP_->controls[i]->visible && is_hovering(_APP_->controls[i], xx, yy)) {
-                    _APP_->focused = _APP_->controls[i];
-                    found = i;
-                    break;
-                }
-            }
-
-            if(found == -1) {
-                _APP_->focused = NULL;
-                return;
-            }
-
-            if(_APP_->focused) {
-                if(_APP_->focused->OnClick)
-                    _APP_->focused->OnClick(_APP_->focused);
-            } else if((int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y)
-            {
-                println("Hovering over GUI");
-            }
-
-            return;
-        }
-
-        if(action == GLFW_RELEASE)
-        {
-            if(_APP_->focused) {
-                if(_APP_->focused->OnRelease) {
-                    _APP_->focused->OnRelease(_APP_->focused);
-                }
-            } else if((int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y)
-            {
-                println("Hovering over GUI");
-            }
-        }
-    }
-}
-
 #define is_ctrlc_keybind(key) \
     key == GLFW_KEY_C && (mods & GLFW_MOD_CONTROL)
 
@@ -138,28 +25,6 @@ void handle_mouse(gui_window window, int button, int action, int mods)
 
 #define is_num_key_pressed(key) \
     key >= GLFW_KEY_0 && key <= GLFW_KEY_9
-
-/* Handle On Press For Event Handlers */
-public fn handle_key(gui_window window, int key, int scancode, int action, int mods)
-{
-    if(_APP_->focused == NULL)
-        return;
-
-    if(is_ctrlc_keybind(key)) {
-        println("Exiting....!");
-        __syscall__(ppid, 9, 0, 0, 0, 0, _SYS_KILL);
-    }
-
-    if(action != GLFW_PRESS)
-        return;
-
-    if(!_APP_->focused)
-        return;
-
-    if(_APP_->focused->OnKeyPress) {
-        _APP_->focused->OnKeyPress(_APP_, _APP_->focused, key, scancode, action, mods);
-    }
-}
 
 /* On Hover */
 int txtbox_on_hover(gui_t app, control_t c)
@@ -182,7 +47,7 @@ int txtbox_on_hover(gui_t app, control_t c)
 /* Leave Hover */
 int txtbox_on_leave(gui_t app, control_t c)
 {
-    glfwSetCursor(app->window, arrow);
+    glfwSetCursor(app->window, NULL);
     _APP_->controls[2]->visible = false;
     return 0;
 }
@@ -195,6 +60,11 @@ void textfield_on_click(control_t c)
 
 void textfield_key_press(gui_t app, control_t c, int key, int scancode, int action, int mods)
 {
+    if(is_ctrlc_keybind(key)) {
+        println("Exiting....!");
+        __syscall__(_PID_, 9, 0, 0, 0, 0, _SYS_KILL);
+    }
+
     int len = _str_len(_APP_->controls[1]->buffer);
     if(key == GLFW_KEY_BACKSPACE)
     {
@@ -262,6 +132,16 @@ void Button_OnRelease(gui_t app, control_t c)
     return 1;
 }
 */
+
+void _test() { println("Triggered"); }
+int _on_hover() { glfwSetCursor(_APP_->window, hand); return 0; }
+int _on_leave() { glfwSetCursor(_APP_->window, NULL); return 0; }
+
+_control controls[] = {
+    {fsl_box, "test_box", (sz_t){100, 10}, (location_t){100, 10}, 0x00FFFFFF, 3, true, 0x00FFFFFF, 0, false, 0, 0, NULL, 0, _test, 0, _on_hover, _on_leave, 0, 0},
+    0
+};
+
 char BUFFER[1024];
 int main()
 {
@@ -270,7 +150,7 @@ int main()
     set_heap_sz(_HEAP_PAGE_ * 10);
     init_mem();
 
-    ppid = __syscall__(0, 0, 0, 0, 0, 0, _SYS_GETPID);
+    _PID_ = __syscall__(0, 0, 0, 0, 0, 0, _SYS_GETPID);
     gui_t a = init_gui(300, 100, "Textbox Test", 0x00000000, "assets/fonts/arial.ttf");
 
     arrow = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
@@ -302,10 +182,10 @@ int main()
     set_text_key_handlers(txtbox, textfield_key_press, NULL);
     a->controls[0]->OnKeyPress = textfield_key_press;
 
+    append_control(a, &controls[0]);
+
     _APP_ = a;
-    glfwSetMouseButtonCallback(a->window, handle_mouse);
-    glfwSetKeyCallback(a->window, handle_key);
-    run_gui(a, handle_window);
+    run_gui(a);
     close_gui(a);
 
     return 0;

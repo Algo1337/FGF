@@ -82,8 +82,12 @@ typedef struct
     len_t       cc; // control count
 } _guiapp;
 
+extern int _PID_;
+extern double last_tick;
 typedef _guiapp *gui_t;
 typedef _guiapp App;
+
+extern gui_t _APP_;
 
 // init.c
 public gui_t        init_gui(int w, int h, const string title, u32 bg, const string font_path);
@@ -91,8 +95,13 @@ public int          find_hovering_control(gui_t app, location_t cursor);
 public int          find_control(gui_t app, string id);
 public bool         append_control(gui_t app, control_t c);
 public bool         append_element(gui_t app, element_t e);
-public fn           run_gui(gui_t app, void (*update)());
+public fn           run_gui(gui_t app);
 public fn           close_gui(gui_t app);
+
+// handlers.c
+public fn           handle_window(gui_t a);
+public fn           handle_mouse(gui_window window, int button, int action, int mods);
+public fn           handle_key(gui_window window, int key, int scancode, int action, int mods);
 
 // control.c
 public control_t    create_control(ctrl_t typ, string id, sz_t size, location_t position, rgb_t bg, int r);
