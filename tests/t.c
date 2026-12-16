@@ -92,12 +92,12 @@ void handle_mouse(gui_window window, int button, int action, int mods)
                 }
             }
 
-            if(!found)
+            if(!found) {
+                _APP_->focused = NULL;
                 return;
+            }
 
             if(_APP_->focused) {
-                _printf("Clicked On: %s\n", _APP_->focused->id);
-
                 if(_APP_->focused->OnClick)
                     _APP_->focused->OnClick(_APP_->focused);
             } else if((int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y)
@@ -111,7 +111,6 @@ void handle_mouse(gui_window window, int button, int action, int mods)
         if(action == GLFW_RELEASE)
         {
             if(_APP_->focused) {
-                _printf("Released On: %s\n", _APP_->focused->id);
                 if(_APP_->focused->OnRelease) {
                     _APP_->focused->OnRelease(_APP_->focused);
                 }
@@ -164,14 +163,14 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
 /* On Hover */
 int cursor_on_hover(gui_t app, control_t c)
 {
+    glfwSetCursor(app->window, text);
     double now = glfwGetTime();
     if(now - last_tick >= 1.0)
     {
-        printf("On %s\n", c->id);
         last_tick = now;
         _APP_->controls[2]->visible = !_APP_->controls[2]->visible;
 
-        println(_APP_->controls[2]->visible ? "ON" : "OFF");
+        println(_APP_->controls[2]->visible ? "Cursor Blinker: ON" : "Cursor Blinker: OFF");
     }
 
     draw_content(_APP_->controls[2], _APP_->controls[0]->background);
@@ -182,16 +181,18 @@ int cursor_on_hover(gui_t app, control_t c)
 /* Leave Hover */
 int cursor_on_leave(gui_t app, control_t c)
 {
+    glfwSetCursor(app->window, arrow);
     _APP_->controls[2]->visible = false;
     return 0;
 }
 
-void cursor_on_click(control_t c)
+void textfield_on_click(control_t c)
 {
+    println("Textbox Clicked");
     c->sig = true;
 }
 
-void textbox_key_press(gui_t app, control_t c, int key, int scancode, int action, int mods)
+void textfield_key_press(gui_t app, control_t c, int key, int scancode, int action, int mods)
 {
     int len = _str_len(_APP_->controls[1]->buffer);
     if(key == GLFW_KEY_BACKSPACE)
@@ -223,7 +224,11 @@ void textbox_key_press(gui_t app, control_t c, int key, int scancode, int action
         println("Space Key Pressed");
     }
     
+    /* Adjust the Custom Cursor For the Textbox */
     _APP_->controls[2]->location.x = gui_text_width(_APP_->controls[1]->buffer) + 20;
+
+    /* Adjust The Text Width Upon Adding Key To Buffer for Event Handlers to work correctly like OnHover */
+    _APP_->controls[1]->size.x = gui_text_width(_APP_->controls[1]->buffer);
 }
 
 /* 
@@ -277,19 +282,16 @@ int main()
     //     (location_t){20, a->controls[0]->location.y + 6}, 0x00FF0000, 0
     // ));
 
-    element_t txtbox = create_textbox("testing", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00171717, 0x00FF0000, 0);
+    element_t txtbox = create_textbox("testing", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x002b2b2b, 0x00FF0000, 8);
     append_element(a, txtbox);
 
     memcpy(BUFFER, "Text box", 8);
     a->controls[1]->buffer = BUFFER;
     a->controls[1]->end_grad = 0x00EF6810;
 
-    location_t sz = get_txtbox_position(txtbox);
-    a->controls[1]->size = sz;
-    location_t location = get_text_location(txtbox);
-    a->controls[1]->location = location;
+    set_text_sz(txtbox, get_cursor_position(txtbox));
+    a->controls[1]->location = get_default_text_location(txtbox);
     
-
     append_control(a, create_control(
         fsl_box, "cursor", (sz_t){2, 23}, 
         (location_t){a->controls[1]->location.x + a->controls[1]->size.x + 1, a->controls[1]->location.y - 4},
@@ -298,10 +300,9 @@ int main()
 
     a->controls[0]->OnHover = cursor_on_hover;
     a->controls[0]->OnLeave = cursor_on_leave;
-    a->controls[1]->OnKeyPress = textbox_key_press;
 
-    // a->controls[0]->OnClick = cursor_on_click;
-    a->controls[1]->OnClick = cursor_on_click;
+    a->controls[1]->OnKeyPress = textfield_key_press;
+    a->controls[1]->OnClick = textfield_on_click;
     _APP_ = a;
     glfwSetMouseButtonCallback(a->window, handle_mouse);
     glfwSetKeyCallback(a->window, handle_key);
