@@ -10,26 +10,15 @@ GLFWcursor *arrow;
 GLFWcursor *hand;
 GLFWcursor *text;
 
-#define is_ctrlc_keybind(key) \
-    key == GLFW_KEY_C && (mods & GLFW_MOD_CONTROL)
-
-/* Check if a capital character has been pressed */
-#define is_capital_key_pressed(key) \
-    key >= GLFW_KEY_A && key <= GLFW_KEY_Z && (mods & GLFW_MOD_SHIFT)
-
-#define is_num_symbol_pressed(key) \
-    key >= GLFW_KEY_0 && key <= GLFW_KEY_9 && (mods & GLFW_MOD_SHIFT)
-
-#define is_ascii_key_press(key) \
-    key >= GLFW_KEY_A && key <= GLFW_KEY_Z
-
-#define is_num_key_pressed(key) \
-    key >= GLFW_KEY_0 && key <= GLFW_KEY_9
+/*
+*   Textbox 
+*/
 
 /* On Hover */
 int txtbox_on_hover(gui_t app, control_t c)
 {
     glfwSetCursor(app->window, text);
+    c->sig = true;
     double now = glfwGetTime();
     if(now - last_tick >= 1.0)
     {
@@ -47,17 +36,25 @@ int txtbox_on_hover(gui_t app, control_t c)
 /* Leave Hover */
 int txtbox_on_leave(gui_t app, control_t c)
 {
-    glfwSetCursor(app->window, NULL);
-    _APP_->controls[2]->visible = false;
+    if(c->sig) {
+        glfwSetCursor(app->window, NULL);
+        _APP_->controls[2]->visible = false;
+        c->sig = false;
+    }
+
     return 0;
 }
 
+/*
+*   Text In Textbox
+*/
 void textfield_on_click(control_t c)
 {
     println("Textbox Clicked");
     c->sig = true;
 }
 
+/* Key Press Used for both text control and textbox control */
 void textfield_key_press(gui_t app, control_t c, int key, int scancode, int action, int mods)
 {
     if(is_ctrlc_keybind(key)) {
@@ -103,7 +100,7 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
 }
 
 /* 
-    * OnHover Example *
+* OnHover Example *
 
 void Button_OnHover(gui_t app, control_t c)
 {
@@ -134,8 +131,17 @@ void Button_OnRelease(gui_t app, control_t c)
 */
 
 void _test() { println("Triggered"); }
-int _on_hover() { glfwSetCursor(_APP_->window, hand); return 0; }
-int _on_leave() { glfwSetCursor(_APP_->window, NULL); return 0; }
+int _on_hover(gui_t app, control_t c) { c->sig = true; glfwSetCursor(_APP_->window, hand); return 0; }
+int _on_leave(gui_t app, control_t c)
+{
+    if(c->sig)
+    {
+        glfwSetCursor(_APP_->window, NULL);
+        c->sig = false;
+    } 
+    
+    return 0;
+}
 
 _control controls[] = {
     {fsl_box, "test_box", (sz_t){100, 10}, (location_t){100, 10}, 0x00FFFFFF, 3, true, 0x00FFFFFF, 0, false, 0, 0, NULL, 0, _test, 0, _on_hover, _on_leave, 0, 0},

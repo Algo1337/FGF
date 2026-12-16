@@ -117,6 +117,26 @@ public fn           gui_draw_text(const char *text, float x, float y, rgb_t colo
 public fn           gui_draw_text_gradient(const char *text, float x, float y, rgb_t start_color, rgb_t end_color);
 
 // utils.c
+/* Check ctrl+c Key */
+#define is_ctrlc_keybind(key) \
+    key == GLFW_KEY_C && (mods & GLFW_MOD_CONTROL)
+
+/* Check capital character key */
+#define is_capital_key_pressed(key) \
+    key >= GLFW_KEY_A && key <= GLFW_KEY_Z && (mods & GLFW_MOD_SHIFT)
+
+/* Check number symbol (shift + num) */
+#define is_num_symbol_pressed(key) \
+    key >= GLFW_KEY_0 && key <= GLFW_KEY_9 && (mods & GLFW_MOD_SHIFT)
+
+/* Check ASCII Key */
+#define is_ascii_key_press(key) \
+    key >= GLFW_KEY_A && key <= GLFW_KEY_Z
+
+/* Check Num Key */
+#define is_num_key_pressed(key) \
+    key >= GLFW_KEY_0 && key <= GLFW_KEY_9
+
 public fn           ClearColor(u32 color);
 
 /*
