@@ -139,6 +139,7 @@ void handle_mouse(gui_window window, int button, int action, int mods)
 #define is_num_key_pressed(key) \
     key >= GLFW_KEY_0 && key <= GLFW_KEY_9
 
+/* Handle On Press For Event Handlers */
 public fn handle_key(gui_window window, int key, int scancode, int action, int mods)
 {
     if(_APP_->focused == NULL)
@@ -158,37 +159,6 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
     if(_APP_->focused->OnKeyPress) {
         _APP_->focused->OnKeyPress(_APP_, _APP_->focused, key, scancode, action, mods);
     }
-    // int len = _str_len(_APP_->controls[pos + 1]->buffer);
-    // if(key == GLFW_KEY_BACKSPACE)
-    // {
-    //     _APP_->controls[pos + 1]->buffer[len - 1] = '\0';
-    //     _APP_->controls[pos + 2]->location.x = gui_text_width(_APP_->controls[pos + 1]->buffer) + 20;
-    //     return;
-    // }
-
-    // if(is_capital_key_pressed(key))
-    // {
-    //     _APP_->controls[pos + 1]->buffer[len] = key;
-    //     print("Capital Character Key Pressed: "), printc(key), println(NULL);
-    // } else if(is_num_symbol_pressed(key))
-    // {
-    //     // _APP_->controls[pos + 1]->buffer[len - 1] = 97 + (key - 65);
-    //     print("Symbol Key Pressed: "), printc(key), println(NULL);
-    // } else if(is_ascii_key_press(key))
-    // {
-    //     _APP_->controls[pos + 1]->buffer[len] = 97 + (key - 65);
-    //     print("Character Key Pressed: "), printc(97 + (key - 65)), println(NULL);
-    // } else if(is_num_key_pressed(key))
-    // {
-    //     _APP_->controls[pos + 1]->buffer[len] = key;
-    //     print("Number Key Pressed: "), printc(key), println(NULL);
-    // } else if(key == GLFW_KEY_SPACE)
-    // {
-    //     _APP_->controls[pos + 1]->buffer[len] = key;
-    //     println("Space Key Pressed");
-    // }
-    
-    // _APP_->controls[pos + 2]->location.x = gui_text_width(_APP_->controls[pos + 1]->buffer) + 20;
 }
 
 /* On Hover */
@@ -204,8 +174,9 @@ int cursor_on_hover(gui_t app, control_t c)
         println(_APP_->controls[2]->visible ? "ON" : "OFF");
     }
 
-    // draw_content(_APP_->controls[2], _APP_->controls[0]->background);
-    return 0;
+    draw_content(_APP_->controls[2], _APP_->controls[0]->background);
+    draw_content(c, c->background);
+    return 1;
 }
 
 /* Leave Hover */
@@ -213,6 +184,11 @@ int cursor_on_leave(gui_t app, control_t c)
 {
     _APP_->controls[2]->visible = false;
     return 0;
+}
+
+void cursor_on_click(control_t c)
+{
+    c->sig = true;
 }
 
 void textbox_key_press(gui_t app, control_t c, int key, int scancode, int action, int mods)
@@ -295,16 +271,25 @@ int main()
     hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
     text  = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
 
-    append_control(a, create_control(fsl_textbox, "text_box", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00171717, 0));
-    append_control(a, create_control(
-        fsl_text, "text_field", (sz_t){83, 30}, 
-        (location_t){20, a->controls[0]->location.y + 6}, 0x00FF0000, 0
-    ));
+    // append_control(a, create_control(fsl_textbox, "text_box", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00171717, 0));
+    // append_control(a, create_control(
+    //     fsl_text, "text_field", (sz_t){83, 30}, 
+    //     (location_t){20, a->controls[0]->location.y + 6}, 0x00FF0000, 0
+    // ));
+
+    element_t txtbox = create_textbox("testing", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00171717, 0x00FF0000, 0);
+    append_element(a, txtbox);
 
     memcpy(BUFFER, "Text box", 8);
     a->controls[1]->buffer = BUFFER;
     a->controls[1]->end_grad = 0x00EF6810;
+
+    location_t sz = get_txtbox_position(txtbox);
+    a->controls[1]->size = sz;
+    location_t location = get_text_location(txtbox);
+    a->controls[1]->location = location;
     
+
     append_control(a, create_control(
         fsl_box, "cursor", (sz_t){2, 23}, 
         (location_t){a->controls[1]->location.x + a->controls[1]->size.x + 1, a->controls[1]->location.y - 4},
@@ -314,6 +299,9 @@ int main()
     a->controls[0]->OnHover = cursor_on_hover;
     a->controls[0]->OnLeave = cursor_on_leave;
     a->controls[1]->OnKeyPress = textbox_key_press;
+
+    // a->controls[0]->OnClick = cursor_on_click;
+    a->controls[1]->OnClick = cursor_on_click;
     _APP_ = a;
     glfwSetMouseButtonCallback(a->window, handle_mouse);
     glfwSetKeyCallback(a->window, handle_key);

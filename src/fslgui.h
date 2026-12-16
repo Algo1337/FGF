@@ -98,11 +98,6 @@ public fn           draw_content(control_t b, rgb_t color);
 public bool         is_hovering(control_t b, int x, int y);
 public fn           control_destruct(control_t c);
 
-// element.c
-public element_t    create_textbox(string id, sz_t size, location_t position, rgb_t bg, rgb_t txt_color, int r);
-public bool         change_txtbox_field(element_t b, string q);
-public fn           btn_destruct(element_t b);
-
 // font.c
 public fn           load_font(const string path);
 public fn           create_font();
@@ -112,4 +107,13 @@ public fn           gui_draw_text_gradient(const char *text, float x, float y, r
 
 // utils.c
 public fn           ClearColor(u32 color);
+
+// element/element.c
+public fn           textbox_destruct(element_t b);
+
+// element/textbox.c
+public element_t    create_textbox(string id, sz_t size, location_t position, rgb_t bg, rgb_t txt_color, int r);
+public bool         change_txtbox_field(element_t b, string q);
+public location_t   get_txtbox_position(element_t e);
+public location_t   get_text_location(element_t e);
 #endif
