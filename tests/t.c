@@ -298,12 +298,11 @@ int main()
         0x00FFFFFF, 0
     ));
 
-    set_txtbox_hover_event(e, cursor_on_hover, cursor_on_leave);
+    set_txtbox_hover_event(txtbox, cursor_on_hover, cursor_on_leave);
     // a->controls[0]->OnHover = cursor_on_hover;
     // a->controls[0]->OnLeave = cursor_on_leave;
-
+    set_text_mouse_event(txtbox, textfield_on_click, NULL);
     a->controls[1]->OnKeyPress = textfield_key_press;
-    a->controls[1]->OnClick = textfield_on_click;
     _APP_ = a;
     glfwSetMouseButtonCallback(a->window, handle_mouse);
     glfwSetKeyCallback(a->window, handle_key);

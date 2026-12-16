@@ -22,6 +22,7 @@ public element_t create_textbox(string id, sz_t size, location_t position, rgb_t
     return e;
 }
 
+/* Textbox background */
 public bool set_txtbox_hover_event(element_t e, void (*on_hover)(), void (*on_leave)())
 {
     if(!e || !on_hover || !on_leave)
@@ -29,6 +30,38 @@ public bool set_txtbox_hover_event(element_t e, void (*on_hover)(), void (*on_le
 
     e->control->OnHover = on_hover;
     e->control->OnLeave = on_leave;
+    return true;
+}
+
+
+public bool set_txtbox_mouse_event(element_t e, void (*on_click)(), void (*on_release)())
+{
+    if(!e || !on_click || !on_release)
+        return false;
+
+    e->control->OnClick = on_click;
+    e->control->OnRelease = on_release;
+    return true;
+}
+
+/* Text field of text box */
+public bool set_text_hover_event(element_t e, void (*on_hover)(), void (*on_leave)())
+{
+    if(!e || !on_hover || !on_leave)
+        return false;
+
+    e->sub->OnHover = on_hover;
+    e->sub->OnLeave = on_leave;
+    return true;
+}
+
+public bool set_text_mouse_event(element_t e, void (*on_click)(), void (*on_release)())
+{
+    if(!e || !on_click || !on_release)
+        return false;
+
+    e->sub->OnClick = on_click;
+    e->sub->OnRelease = on_release;
     return true;
 }
 
