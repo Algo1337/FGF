@@ -54,6 +54,7 @@ typedef struct
     int         (*OnLeave)();
 
     void        (*OnKeyPress)();
+    void        (*OnKeyRelease)();
 } _control;
 
 typedef _control *control_t;
@@ -120,14 +121,17 @@ public fn           textbox_destruct(element_t b);
 public element_t    create_textbox(string id, sz_t size, location_t position, rgb_t bg, rgb_t txt_color, int r);
 
 /* Event Handlers */
-public bool         set_txtbox_hover_event(element_t e, void (*on_hover)(), void (*on_leave)());
-public bool         set_txtbox_mouse_event(element_t e, void (*on_click)(), void (*on_release)());
-public bool         set_text_hover_event(element_t e, void (*on_hover)(), void (*on_leave)());
-public bool         set_text_mouse_event(element_t e, void (*on_click)(), void (*on_release)());
+public bool         set_txtbox_hover_handlers(element_t e, int (*on_hover)(), int (*on_leave)());
+public bool         set_txtbox_mouse_handlers(element_t e, void (*on_click)(), void (*on_release)());
+public bool         set_txtbox_key_handlers(element_t e, void (*on_key_press)(), void (*on_key_release)());
+public bool         set_text_hover_handlers(element_t e, int (*on_hover)(), int (*on_leave)());
+public bool         set_text_mouse_handlers(element_t e, void (*on_click)(), void (*on_release)());
+public bool         set_text_key_handlers(element_t e, void (*on_key_press)(), void (*on_key_release)());
 
 /* Utils */
 public fn           set_text_sz(element_t e, sz_t size);
 public fn           change_color(element_t e, rgb_t color, rgb_t bg);
+public bool         set_text_gradient(element_t e, rgb_t start, rgb_t end);
 public location_t   get_cursor_position(element_t e);
 public location_t   get_default_text_location(element_t e);
 public bool         change_txtbox_field(element_t b, string q);

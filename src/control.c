@@ -20,7 +20,8 @@ control_t create_control(ctrl_t typ, string id, sz_t size, location_t position, 
         .OnRelease = 0,
         .OnHover = 0,
         .OnLeave = 0,
-        .OnKeyPress = 0
+        .OnKeyPress = 0,
+        .OnKeyRelease = 0
     }, sizeof(_control));
 }
 

@@ -83,16 +83,17 @@ void handle_mouse(gui_window window, int button, int action, int mods)
     {
         if(action == GLFW_PRESS)
         {
-            int found = 0;
+            int found = -1;
             for(int i = 0; _APP_->controls[i] != NULL; i++)
             {        
                 if(_APP_->controls[i]->visible && is_hovering(_APP_->controls[i], xx, yy)) {
                     _APP_->focused = _APP_->controls[i];
                     found = i;
+                    break;
                 }
             }
 
-            if(!found) {
+            if(found == -1) {
                 _APP_->focused = NULL;
                 return;
             }
@@ -161,7 +162,7 @@ public fn handle_key(gui_window window, int key, int scancode, int action, int m
 }
 
 /* On Hover */
-int cursor_on_hover(gui_t app, control_t c)
+int txtbox_on_hover(gui_t app, control_t c)
 {
     glfwSetCursor(app->window, text);
     double now = glfwGetTime();
@@ -179,7 +180,7 @@ int cursor_on_hover(gui_t app, control_t c)
 }
 
 /* Leave Hover */
-int cursor_on_leave(gui_t app, control_t c)
+int txtbox_on_leave(gui_t app, control_t c)
 {
     glfwSetCursor(app->window, arrow);
     _APP_->controls[2]->visible = false;
@@ -276,33 +277,31 @@ int main()
     hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
     text  = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
 
-    // append_control(a, create_control(fsl_textbox, "text_box", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x00171717, 0));
-    // append_control(a, create_control(
-    //     fsl_text, "text_field", (sz_t){83, 30}, 
-    //     (location_t){20, a->controls[0]->location.y + 6}, 0x00FF0000, 0
-    // ));
-
     element_t txtbox = create_textbox("testing", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x002b2b2b, 0x00FF0000, 8);
     append_element(a, txtbox);
 
     memcpy(BUFFER, "Text box", 8);
     a->controls[1]->buffer = BUFFER;
-    a->controls[1]->end_grad = 0x00EF6810;
 
+    set_text_gradient(txtbox, -1, 0x00EF6810);
     set_text_sz(txtbox, get_cursor_position(txtbox));
     a->controls[1]->location = get_default_text_location(txtbox);
     
+    /* Setup a fake cursor to use upon textboxes*/
     append_control(a, create_control(
         fsl_box, "cursor", (sz_t){2, 23}, 
         (location_t){a->controls[1]->location.x + a->controls[1]->size.x + 1, a->controls[1]->location.y - 4},
         0x00FFFFFF, 0
     ));
 
-    set_txtbox_hover_event(txtbox, cursor_on_hover, cursor_on_leave);
-    // a->controls[0]->OnHover = cursor_on_hover;
-    // a->controls[0]->OnLeave = cursor_on_leave;
-    set_text_mouse_event(txtbox, textfield_on_click, NULL);
-    a->controls[1]->OnKeyPress = textfield_key_press;
+    /* Textbox OnHover & OnLeave */
+    set_txtbox_hover_handlers(txtbox, txtbox_on_hover, txtbox_on_leave);
+    /* Text OnClick */
+    set_text_mouse_handlers(txtbox, textfield_on_click, NULL);
+    /* Text Key Press */
+    set_text_key_handlers(txtbox, textfield_key_press, NULL);
+    a->controls[0]->OnKeyPress = textfield_key_press;
+
     _APP_ = a;
     glfwSetMouseButtonCallback(a->window, handle_mouse);
     glfwSetKeyCallback(a->window, handle_key);

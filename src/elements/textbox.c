@@ -3,7 +3,6 @@
 public element_t create_textbox(string id, sz_t size, location_t position, rgb_t bg, rgb_t txt_color, int r)
 {
     element_t e = allocate(0, sizeof(_element));
-
     e->control = create_control(fsl_textbox, id, size, position, bg, r);
 
     if(id)
@@ -23,9 +22,9 @@ public element_t create_textbox(string id, sz_t size, location_t position, rgb_t
 }
 
 /* Textbox background */
-public bool set_txtbox_hover_event(element_t e, void (*on_hover)(), void (*on_leave)())
+public bool set_txtbox_hover_handlers(element_t e, int (*on_hover)(), int (*on_leave)())
 {
-    if(!e || !on_hover || !on_leave)
+    if(!e)
         return false;
 
     e->control->OnHover = on_hover;
@@ -34,9 +33,9 @@ public bool set_txtbox_hover_event(element_t e, void (*on_hover)(), void (*on_le
 }
 
 
-public bool set_txtbox_mouse_event(element_t e, void (*on_click)(), void (*on_release)())
+public bool set_txtbox_mouse_handlers(element_t e, void (*on_click)(), void (*on_release)())
 {
-    if(!e || !on_click || !on_release)
+    if(!e)
         return false;
 
     e->control->OnClick = on_click;
@@ -44,10 +43,20 @@ public bool set_txtbox_mouse_event(element_t e, void (*on_click)(), void (*on_re
     return true;
 }
 
-/* Text field of text box */
-public bool set_text_hover_event(element_t e, void (*on_hover)(), void (*on_leave)())
+public bool set_txtbox_key_handlers(element_t e, void (*on_key_press)(), void (*on_key_release)())
 {
-    if(!e || !on_hover || !on_leave)
+    if(!e)
+        return false;
+
+    e->control->OnKeyPress = on_key_press;
+    e->control->OnKeyRelease = on_key_release;
+    return true;
+}
+
+/* Text field of text box */
+public bool set_text_hover_handlers(element_t e, int (*on_hover)(), int (*on_leave)())
+{
+    if(!e)
         return false;
 
     e->sub->OnHover = on_hover;
@@ -55,13 +64,23 @@ public bool set_text_hover_event(element_t e, void (*on_hover)(), void (*on_leav
     return true;
 }
 
-public bool set_text_mouse_event(element_t e, void (*on_click)(), void (*on_release)())
+public bool set_text_mouse_handlers(element_t e, void (*on_click)(), void (*on_release)())
 {
-    if(!e || !on_click || !on_release)
+    if(!e)
         return false;
 
     e->sub->OnClick = on_click;
     e->sub->OnRelease = on_release;
+    return true;
+}
+
+public bool set_text_key_handlers(element_t e, void (*on_key_press)(), void (*on_key_release)())
+{
+    if(!e)
+        return false;
+
+    e->sub->OnKeyPress = on_key_press;
+    e->sub->OnKeyRelease = on_key_release;
     return true;
 }
 
@@ -79,8 +98,25 @@ public fn set_text_sz(element_t e, sz_t size)
 
 public fn change_color(element_t e, rgb_t color, rgb_t bg)
 {
-    e->control->background = bg;
-    e->sub->background = color;
+    if(color != -1)
+        e->sub->background = color;
+
+    if(bg != -1)
+        e->control->background = bg;
+}
+
+public bool set_text_gradient(element_t e, rgb_t start, rgb_t end)
+{
+    if(!e)
+        return false;
+
+    if(start != -1)
+        e->sub->background = start;
+
+    if(end != -1)
+        e->sub->end_grad = end;
+
+    return true;
 }
 
 /* 
