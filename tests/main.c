@@ -1,103 +1,8 @@
 /* GLFW test w/ FSL, in preparation of fsl-gui-lib */
-#include "src/fslgui.h"
-
-// GUI Lib Above
-
-gui_t _APP_ = NULL;
-int TICKS = 0;
+#include <fslgui.h>
 
 /* Important Controls */
 control_t IP_ADDR_TXTBOX = NULL;
-GLFWcursor *arrow;
-GLFWcursor *hand;
-GLFWcursor *text;
-
-void update_window(gui_t app)
-{
-    ClearColor(_APP_->background);
-    glClear(GL_COLOR_BUFFER_BIT);
-
-    double x, y;
-    glfwGetCursorPos(_APP_->window, &x, &y);
-    glfwGetWindowPos(_APP_->window, _APP_->location.x, _APP_->location.y);
-    u64 xx = (u64)x, yy = (u64)y;
-
-    int found = -1;
-    for(int i = 0; _APP_->controls[i] != NULL; i++)
-    {
-        if(is_hovering(_APP_->controls[i], xx, yy)) {
-            _APP_->focused = _APP_->controls[i];
-            if(_APP_->focused->OnHover)
-                _APP_->focused->OnHover(_APP_->focused);
-                
-            found = i;
-        }
-
-        if((_APP_->controls[i]->type == fsl_box || _APP_->controls[i]->type == fsl_textbox) &&_APP_->controls[i]->visible) {
-            if(_APP_->controls[i]->hover_color && is_hovering(_APP_->controls[i], xx, yy)) {
-                draw_content(_APP_->controls[i], _APP_->controls[i]->hover_color);
-            } else {
-                draw_content(_APP_->controls[i], _APP_->controls[i]->background);
-            }
-        }
-
-        if(_APP_->controls[i]->type == fsl_text &&_APP_->controls[i]->visible && _APP_->controls[i]->buffer)
-            if(_APP_->controls[i]->hover_color > 0x00100000 && is_hovering(_APP_->controls[i], xx, yy)) {
-                gui_draw_text(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y + 16, _APP_->controls[i]->hover_color);
-            } else if(_APP_->controls[i]->end_grad > 0x00100000) {
-                gui_draw_text_gradient(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y + 16, _APP_->controls[i]->background, _APP_->controls[i]->end_grad);
-            }else {
-                gui_draw_text(_APP_->controls[i]->buffer, _APP_->controls[i]->location.x, _APP_->controls[i]->location.y + 16, _APP_->controls[i]->background);
-            }
-    }
-
-    if(found == -1 && (int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y) {
-        _APP_->hovering = true;
-    } else if(found == -1) {
-        _APP_->hovering = false;
-        _APP_->focused = NULL;
-    }
-
-    TICKS++;
-}
-
-void handle_key(gui_window window, int button, int action, int mods)
-{
-    double x, y;
-    glfwGetCursorPos(window, &x, &y);
-
-    if(button == GLFW_MOUSE_BUTTON_LEFT)
-    {
-        if(action == GLFW_PRESS)
-        {
-            if(_APP_->focused) {
-                _printf("Clicked On: %s\n", _APP_->focused->id);
-                if(str_cmp(_APP_->focused->id, "connect_btn")) {
-                    if(_APP_->focused->sig)
-                    {
-                        _APP_->focused->sig = 0;
-                        memzero(_APP_->controls[_APP_->cc - 3]->buffer + 8, 17);
-                        mem_cpy(_APP_->controls[_APP_->cc - 3]->buffer + 8, "Off", 3);
-                    } else {
-                        _APP_->focused->sig = 1;
-                        memzero(_APP_->controls[_APP_->cc - 3]->buffer + 8, 17);
-                        mem_cpy(_APP_->controls[_APP_->cc - 3]->buffer + 8, "On", 2);
-                    }
-                }
-            } else if((int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y)
-            {
-                println("Hovering over GUI");
-            }
-        }
-
-        if(action == GLFW_RELEASE)
-        {
-            if(_APP_->focused) {
-                _printf("Released On: %s\n", _APP_->focused->id);
-            }
-        }
-    }
-}
 
 static char DICK[200];
 int main()
@@ -109,10 +14,6 @@ int main()
     gui_t a = init_gui(300, 280, "Samsung App", 0x00171717, "assets/fonts/arial.ttf");
     if(!a)
         return 1;
-
-    arrow = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
-    hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
-    text  = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
 
     /* TV Control */
     append_control(a, create_control(fsl_text, "title", (sz_t){0}, (location_t){105, 15}, 0x00FFFFFF, 0));
@@ -154,10 +55,9 @@ int main()
     a->controls[a->cc - 1]->size.x = 200;
     a->controls[a->cc - 1]->size.y = 25;
 
-    glfwSetMouseButtonCallback(a->window, handle_key);
 
     _APP_ = a;
-    run_gui(a, update_window);
+    run_gui(a);
 
     close_gui(a);
     return 0;

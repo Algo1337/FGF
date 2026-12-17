@@ -12,8 +12,12 @@
 #ifndef _FSL_GUI_H
 #define _FSL_GUI_H
 
-typedef GLFWwindow *gui_window;
 
+// Version Format VV:YY:MM:EE. ex: 01.26.12.5
+// Version 1.26.29
+#define _FSL_GUI_1_26_12_5_
+
+typedef GLFWwindow *gui_window;
 typedef u32 rgb_t;
 
 typedef enum
@@ -61,6 +65,12 @@ typedef _control *control_t;
 typedef _control **controls_t;
 typedef _control *btn_t;
 
+#define btn_allocate() \
+    allocate(0, sizeof(_control) * 2);
+
+#define get_btn_text(p) \
+    p + sizeof(_control);
+
 typedef struct
 {
     control_t   control;
@@ -89,6 +99,7 @@ extern int _PID_;
 extern double last_tick;
 extern gui_t _APP_;
 
+#define set_cursor(c) glfwCreateStandardCursor(c)
 // init.c
 public gui_t        init_gui(int w, int h, const string title, u32 bg, const string font_path);
 public int          find_hovering_control(gui_t app, location_t cursor);

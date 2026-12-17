@@ -18,9 +18,10 @@ GLFWcursor *text;
 int txtbox_on_hover(gui_t app, control_t c)
 {
     glfwSetCursor(app->window, text);
+    if(!_APP_->controls[1]->sig) return 0;
     c->sig = true;
     double now = glfwGetTime();
-    if(now - last_tick >= 1.0)
+    if(_APP_->controls[1]->sig && now - last_tick >= 1.0)
     {
         last_tick = now;
         _APP_->controls[2]->visible = !_APP_->controls[2]->visible;
@@ -37,7 +38,8 @@ int txtbox_on_hover(gui_t app, control_t c)
 int txtbox_on_leave(gui_t app, control_t c)
 {
     if(c->sig) {
-        glfwSetCursor(app->window, NULL);
+        glfwSetCursor(app->window, arrow);
+        _APP_->controls[1]->sig = false;
         _APP_->controls[2]->visible = false;
         c->sig = false;
     }
@@ -51,7 +53,7 @@ int txtbox_on_leave(gui_t app, control_t c)
 void textfield_on_click(control_t c)
 {
     println("Textbox Clicked");
-    c->sig = true;
+    _APP_->controls[1]->sig = true;
 }
 
 /* Key Press Used for both text control and textbox control */
@@ -65,8 +67,22 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
     int len = _str_len(_APP_->controls[1]->buffer);
     if(key == GLFW_KEY_BACKSPACE)
     {
+        if(len == 0) {
+            println("HERE");
+            return;
+        }
         _APP_->controls[1]->buffer[len - 1] = '\0';
         _APP_->controls[2]->location.x = gui_text_width(_APP_->controls[1]->buffer) + 20;
+        return;
+    }
+
+    if(key == GLFW_KEY_ENTER)
+    {
+        // Process Data
+        // println("HERE");
+        for(int i = 0; _APP_->controls[1]->buffer[i] != '\0'; i++)
+            _APP_->controls[_APP_->cc - 2]->buffer[i] = _APP_->controls[1]->buffer[i];
+
         return;
     }
 
@@ -99,38 +115,6 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
     _APP_->controls[1]->size.x = gui_text_width(_APP_->controls[1]->buffer);
 }
 
-/* 
-* OnHover Example *
-
-void Button_OnHover(gui_t app, control_t c)
-{
-    // adjust component or buffer etc
-    draw_content(c, c->background); // Draw Content
-    return 1;
-}
-
-void Button_OnLeave(gui_t app, control_t c)
-{
-    draw_content(c, c->background); // Draw Content
-    return 1;
-}
-
-    * OnClick Example *
-void Button_OnClick(gui_t app, control_t c)
-{
-    // adjust component or buffer etc
-    draw_content(c, c->background); //  // Draw Content
-    return 1;
-}
-
-void Button_OnRelease(gui_t app, control_t c)
-{
-    draw_content(c, c->background); // Draw Content
-    return 1;
-}
-*/
-
-/* Another way of creating a control manually */
 void _test() { println("Triggered"); }
 int _on_hover(gui_t app, control_t c) { c->sig = true; glfwSetCursor(_APP_->window, hand); return 0; }
 int _on_leave(gui_t app, control_t c)
@@ -149,16 +133,6 @@ _control controls[] = {
     0
 };
 
-void handle_form(gui_t app)
-{
-    double now = glfwGetTime();
-    if(now - last_tick >= 1.0)
-    {
-        last_tick = now;
-        println("Painting Form");
-    }
-}
-
 char BUFFER[1024];
 int main()
 {
@@ -168,11 +142,11 @@ int main()
     init_mem();
 
     _PID_ = __syscall__(0, 0, 0, 0, 0, 0, _SYS_GETPID);
-    gui_t a = init_gui(300, 100, "Textbox Test", 0x00000000, "assets/fonts/arial.ttf");
+    gui_t a = init_gui(300, 150, "Textbox Test", 0x00000000, "assets/fonts/arial.ttf");
 
-    arrow = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
-    hand = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
-    text  = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
+    arrow = set_cursor(GLFW_ARROW_CURSOR);
+    hand = set_cursor(GLFW_HAND_CURSOR);
+    text  = set_cursor(GLFW_IBEAM_CURSOR);
 
     element_t txtbox = create_textbox("testing", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x002b2b2b, 0x00FF0000, 8);
     append_element(a, txtbox);
@@ -191,6 +165,9 @@ int main()
         0x00FFFFFF, 0
     ));
 
+    set_text_mouse_handlers(txtbox, textfield_on_click, NULL);
+    set_txtbox_mouse_handlers(txtbox, textfield_on_click, NULL);
+
     /* Textbox OnHover & OnLeave */
     set_txtbox_hover_handlers(txtbox, txtbox_on_hover, txtbox_on_leave);
     /* Text OnClick */
@@ -202,7 +179,7 @@ int main()
     append_control(a, &controls[0]);
 
     _APP_ = a;
-    run_gui(a, handle_form);
+    run_gui(a);
     close_gui(a);
 
     return 0;
