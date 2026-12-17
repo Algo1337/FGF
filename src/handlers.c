@@ -9,7 +9,7 @@ public fn handle_window(gui_t a)
     glClear(GL_COLOR_BUFFER_BIT);
 
     double x, y;
-    glfwGetWindowPos(a->window, a->location.x, a->location.y);
+    glfwGetWindowPos(a->window, (ptr)&a->location.x, (ptr)&a->location.y);
     glfwGetCursorPos(a->window, &x, &y);
     u64 xx = (u64)x, yy = (u64)y;
 

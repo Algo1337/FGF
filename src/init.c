@@ -88,12 +88,15 @@ public bool append_element(gui_t app, element_t e)
     return true;
 }
 
-public fn run_gui(gui_t app)
+public fn run_gui(gui_t app, void (*on_paint)())
 {
     glfwSetMouseButtonCallback(_APP_->window, handle_mouse);
     glfwSetKeyCallback(_APP_->window, handle_key);
     while(!glfwWindowShouldClose(app->window))
     {
+        if(on_paint)
+            on_paint(app);
+            
         handle_window(app);
 
         glfwSwapBuffers(app->window);

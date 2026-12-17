@@ -130,6 +130,7 @@ void Button_OnRelease(gui_t app, control_t c)
 }
 */
 
+/* Another way of creating a control manually */
 void _test() { println("Triggered"); }
 int _on_hover(gui_t app, control_t c) { c->sig = true; glfwSetCursor(_APP_->window, hand); return 0; }
 int _on_leave(gui_t app, control_t c)
@@ -147,6 +148,16 @@ _control controls[] = {
     {fsl_box, "test_box", (sz_t){100, 10}, (location_t){100, 10}, 0x00FFFFFF, 3, true, 0x00FFFFFF, 0, false, 0, 0, NULL, 0, _test, 0, _on_hover, _on_leave, 0, 0},
     0
 };
+
+void handle_form(gui_t app)
+{
+    double now = glfwGetTime();
+    if(now - last_tick >= 1.0)
+    {
+        last_tick = now;
+        println("Painting Form");
+    }
+}
 
 char BUFFER[1024];
 int main()
@@ -191,7 +202,7 @@ int main()
     append_control(a, &controls[0]);
 
     _APP_ = a;
-    run_gui(a);
+    run_gui(a, handle_form);
     close_gui(a);
 
     return 0;
