@@ -56,6 +56,8 @@ void textfield_on_click(control_t c)
     _APP_->controls[1]->sig = true;
 }
 
+int CURSOR_POS = 0;
+
 /* Key Press Used for both text control and textbox control */
 void textfield_key_press(gui_t app, control_t c, int key, int scancode, int action, int mods)
 {
@@ -86,6 +88,29 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
         return;
     }
 
+    if(key == GLFW_KEY_LEFT)
+    {
+        char n[CURSOR_POS + 1];
+        memzero(n, CURSOR_POS + 1);
+        mem_cpy(n, _APP_->controls[1]->buffer, CURSOR_POS);
+
+        _APP_->controls[2]->location.x = gui_text_width(n) + 20;
+        if(CURSOR_POS != 0) CURSOR_POS--;
+        return;
+    }
+
+    if(key == GLFW_KEY_RIGHT)
+    {
+        char n[CURSOR_POS + 1];
+        memzero(n, CURSOR_POS + 1);
+        mem_cpy(n, _APP_->controls[1]->buffer, CURSOR_POS);
+
+        _APP_->controls[2]->location.x = gui_text_width(n) + 20;
+        
+        if(CURSOR_POS != len) CURSOR_POS++;
+        return;
+    }
+
     if(is_capital_key_pressed(key))
     {
         _APP_->controls[1]->buffer[len] = key;
@@ -113,6 +138,7 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
 
     /* Adjust The Text Width Upon Adding Key To Buffer for Event Handlers to work correctly like OnHover */
     _APP_->controls[1]->size.x = gui_text_width(_APP_->controls[1]->buffer);
+    CURSOR_POS++;
 }
 
 void _test() { println("Triggered"); }
@@ -152,6 +178,7 @@ int main()
     append_element(a, txtbox);
 
     memcpy(BUFFER, "Text box", 8);
+    CURSOR_POS = 8;
     a->controls[1]->buffer = BUFFER;
 
     set_text_gradient(txtbox, -1, 0x00EF6810);
@@ -164,6 +191,7 @@ int main()
         (location_t){a->controls[1]->location.x + a->controls[1]->size.x + 1, a->controls[1]->location.y - 4},
         0x00FFFFFF, 0
     ));
+    a->controls[a->cc - 1]->visible = false;
 
     set_text_mouse_handlers(txtbox, textfield_on_click, NULL);
     set_txtbox_mouse_handlers(txtbox, textfield_on_click, NULL);
@@ -179,7 +207,7 @@ int main()
     append_control(a, &controls[0]);
 
     _APP_ = a;
-    run_gui(a);
+    run_gui(a, NULL);
     close_gui(a);
 
     return 0;

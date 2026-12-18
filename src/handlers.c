@@ -25,6 +25,7 @@ public fn handle_window(gui_t a)
             }
 
             found = i;
+        // }
         } else {
             if(a->controls[i]->visible && a->controls[i]->OnLeave)
             {
@@ -73,6 +74,9 @@ public fn handle_mouse(gui_window window, int button, int action, int mods)
     {
         if(action == GLFW_PRESS)
         {
+            // if(_APP_->focused)
+            //     _APP_->focused->OnLeave(_APP_, _APP_->focused);
+
             int found = -1;
             for(int i = 0; _APP_->controls[i] != NULL; i++)
             {        
@@ -93,6 +97,7 @@ public fn handle_mouse(gui_window window, int button, int action, int mods)
                     _APP_->focused->OnClick(_APP_->focused);
             } else if((int)x > _APP_->location.x && (int)x < _APP_->location.x + _APP_->size.x && (int)y > _APP_->location.y && (int)y < _APP_->location.y + _APP_->size.y)
             {
+                _APP_->focused = NULL;
                 println("Hovering over GUI");
             }
 
