@@ -33,7 +33,9 @@ public gui_t init_gui(int w, int h, const string title, u32 bg, const string fon
         create_font();
     }
 
-    return to_heap(&a, sizeof(_guiapp));;
+    _APP_ = to_heap(&a, sizeof(_guiapp));
+    last_tick = glfwGetTime();
+    return _APP_;
 }
 
 public int find_hovering_control(gui_t app, location_t cursor)

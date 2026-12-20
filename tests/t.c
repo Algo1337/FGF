@@ -4,16 +4,13 @@
 #include <samsung.h>
 #include <fslgui.h>
 
-typedef _pos Location;
-
-Location Cursor;
-Location Window;
-
 GLFWcursor *arrow;
 GLFWcursor *hand;
 GLFWcursor *text;
 
 map_t COMMANDS = NULL;
+
+samsung_tv tv;
 
 public map_t setup_cmds()
 {
@@ -77,16 +74,7 @@ void textfield_on_click(control_t c)
     _APP_->controls[1]->sig = true;
 }
 
-int _safe_block_samsung_connect(samsung_tv tv, string ip)
-{
-    recoverable(_safe_block_samsung_connect, &tv, ip);
-    if(__SEGFAULT__)
-    { println("FAILED, SEG FAULT CAUGHT"); return -1; }
 
-    return samsung_tv_init(&tv, "/home/algo/tv-token.txt", ip);
-}
-
-samsung_tv tv;
 void connect_on_click(control_t c)
 {
     if(!_APP_->controls[1]->buffer)
@@ -96,16 +84,23 @@ void connect_on_click(control_t c)
 
     }
 
+    recoverable(connect_on_click, c, NULL);
+    if(__SEGFAULT__)
+    {
+        println("FAILED, SEG FAULT CAUGHT");
+        return -1;
+    }
+
     if(str_cmp(_APP_->controls[_APP_->cc - 1]->buffer, "Connect"))
     {
         _printf("[ + ] Attempting to connect to SamsungTV: %s\n", _APP_->controls[_APP_->cc - 1]->buffer);
         memzero(&tv, sizeof(tv));
-        if(_safe_block_samsung_connect(tv, _APP_->controls[1]->buffer) != 0) {
+        AUTO string copy = to_heap(_APP_->controls[1]->buffer, 1024);
+        if(samsung_tv_init(&tv, "/home/algo/tv-token.txt", copy) != 0) {
             println("Failed to connect!");
             return;
         }
 
-        memzero(_APP_->controls[_APP_->cc - 1]->buffer, 1024);
         mem_cpy(_APP_->controls[_APP_->cc - 1]->buffer, "Disconnect", 10);
         _APP_->controls[_APP_->cc - 1]->location.x -= 10;
         println("[ + ] Connected to TV!");
@@ -117,6 +112,8 @@ void connect_on_click(control_t c)
         mem_cpy(_APP_->controls[_APP_->cc - 1]->buffer, "Connect", 7);
         println("[ + ] Disconnected");
         _APP_->controls[_APP_->cc - 1]->location.x += 10;
+
+        memzero(&tv, sizeof(samsung_tv));
     } else {
         println("Something went wrong with this button's handler!");
     }
@@ -188,27 +185,21 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
     if(is_capital_key_pressed(key))
     {
         _APP_->controls[1]->buffer[len] = key;
-        // print("Capital Character Key Pressed: "), printc(key), println(NULL);
     } else if(is_num_symbol_pressed(key))
     {
         _APP_->controls[1]->buffer[len - 1] = key;
-        // print("Symbol Key Pressed: "), printc(key), println(NULL);
     } else if(key == GLFW_KEY_COMMA || key == GLFW_KEY_PERIOD)
     {
         _APP_->controls[1]->buffer[len] = key;
-        // print("Character Key Pressed: "), printc(key), println(NULL);
     } else if(is_ascii_key_press(key))
     {
         _APP_->controls[1]->buffer[len] = 97 + (key - 65);
-        // print("Character Key Pressed: "), printc(97 + (key - 65)), println(NULL);
     } else if(is_num_key_pressed(key))
     {
         _APP_->controls[1]->buffer[len] = key;
-        // print("Number Key Pressed: "), printc(key), println(NULL);
     } else if(key == GLFW_KEY_SPACE)
     {
         _APP_->controls[1]->buffer[len] = key;
-        // println("Space Key Pressed");
     }
     
     /* Adjust the Custom Cursor For the Textbox */
