@@ -2,8 +2,14 @@
 
 public element_t create_textbox(string id, sz_t size, location_t position, rgb_t bg, rgb_t txt_color, int r)
 {
+    if(!id)
+        return NULL;
+        
     element_t e = allocate(0, sizeof(_element));
     e->control = create_control(fsl_textbox, id, size, position, bg, r);
+
+    if(size.x < 10 || size.y < 10)
+        return NULL;
 
     if(id)
     {
@@ -20,6 +26,61 @@ public element_t create_textbox(string id, sz_t size, location_t position, rgb_t
 
     return e;
 }
+
+/* Key Press Used for both text control and textbox control */
+// void textfield_key_press(gui_t app, control_t c, int key, int scancode, int action, int mods)
+// {
+//     if(is_ctrlc_keybind(key)) {
+//         println("Exiting....!");
+//         __syscall__(_PID_, 9, 0, 0, 0, 0, _SYS_KILL);
+//     }
+
+//     int len = _str_len(_APP_->controls[1]->buffer);
+//     if(key == GLFW_KEY_BACKSPACE)
+//     {
+//         if(len == 0)
+//             return;
+
+//         _APP_->controls[1]->buffer[len - 1] = '\0';
+//         _APP_->controls[2]->location.x = gui_text_width(_APP_->controls[1]->buffer) + 20;
+//         return;
+//     }
+
+
+//     if(key == GLFW_KEY_ENTER)
+//     {
+//         for(int i = 0; _APP_->controls[1]->buffer[i] != '\0'; i++)
+//             _APP_->controls[_APP_->cc - 2]->buffer[i] = _APP_->controls[1]->buffer[i];
+
+//         return;
+//     }
+
+//     if(is_capital_key_pressed(key))
+//     {
+//         _APP_->controls[1]->buffer[len] = key;
+//     } else if(is_num_symbol_pressed(key))
+//     {
+//         _APP_->controls[1]->buffer[len - 1] = key;
+//     } else if(key == GLFW_KEY_COMMA || key == GLFW_KEY_PERIOD)
+//     {
+//         _APP_->controls[1]->buffer[len] = key;
+//     } else if(is_ascii_key_press(key))
+//     {
+//         _APP_->controls[1]->buffer[len] = 97 + (key - 65);
+//     } else if(is_num_key_pressed(key))
+//     {
+//         _APP_->controls[1]->buffer[len] = key;
+//     } else if(key == GLFW_KEY_SPACE)
+//     {
+//         _APP_->controls[1]->buffer[len] = key;
+//     }
+    
+//     /* Adjust the Custom Cursor For the Textbox */
+//     _APP_->controls[2]->location.x = gui_text_width(_APP_->controls[1]->buffer) + 20;
+
+//     /* Adjust The Text Width Upon Adding Key To Buffer for Event Handlers to work correctly like OnHover */
+//     _APP_->controls[1]->size.x = gui_text_width(_APP_->controls[1]->buffer);
+// }
 
 /* Textbox background */
 public bool set_txtbox_hover_handlers(element_t e, int (*on_hover)(), int (*on_leave)())

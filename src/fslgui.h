@@ -51,6 +51,7 @@ typedef struct
     u64         sig;
     string      buffer;
 
+    void        (*DefaultBehavior)();
     void        (*OnPaint)();
     void        (*OnClick)();
     void        (*OnRelease)();

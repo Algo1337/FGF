@@ -253,7 +253,7 @@ int main()
     set_text_sz(txtbox, get_cursor_position(txtbox));
     a->controls[1]->location = get_default_text_location(txtbox);
     
-    /* Setup a fake cursor to use upon textboxes*/
+    /* Setup a fake cursor to use upon textboxes */
     append_control(a, create_control(
         fsl_box, "cursor", (sz_t){2, 23}, 
         (location_t){a->controls[1]->location.x + a->controls[1]->size.x + 1, a->controls[1]->location.y - 4},
