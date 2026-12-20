@@ -107,6 +107,7 @@ public int          find_control(gui_t app, string id);
 public bool         append_control(gui_t app, control_t c);
 public bool         append_element(gui_t app, element_t e);
 public fn           run_gui(gui_t app, void (*on_paint)());
+public fn           handle_close(gui_window window);
 public fn           close_gui(gui_t app);
 
 // handlers.c

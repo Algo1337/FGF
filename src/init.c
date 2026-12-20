@@ -12,6 +12,7 @@ public gui_t init_gui(int w, int h, const string title, u32 bg, const string fon
     if(!a.window)
         return NULL;
 
+    glfwSetWindowAttrib(a.window, GLFW_RESIZABLE, GLFW_FALSE);
     glfwMakeContextCurrent(a.window);
     glViewport(0, 0, w, h);
     glMatrixMode(GL_PROJECTION);
@@ -90,18 +91,32 @@ public bool append_element(gui_t app, element_t e)
 
 public fn run_gui(gui_t app, void (*on_paint)())
 {
-    glfwSetMouseButtonCallback(_APP_->window, handle_mouse);
-    glfwSetKeyCallback(_APP_->window, handle_key);
+    glfwSetWindowCloseCallback(app->window, handle_close);
+    glfwSetMouseButtonCallback(app->window, handle_mouse);
+    glfwSetKeyCallback(app->window, handle_key);
     while(!glfwWindowShouldClose(app->window))
     {
+        glfwPollEvents();
+
+        if(glfwWindowShouldClose(app->window)) {
+            break;
+        }
+
         if(on_paint)
             on_paint(app);
             
         handle_window(app);
 
         glfwSwapBuffers(app->window);
-        glfwPollEvents();
     }
+
+    close_gui(app);
+}
+
+public fn handle_close(gui_window window)
+{
+    println("Exiting....!");
+    __syscall__(0, 0, 0, 0, 0, 0, _SYS_EXIT_GROUP);
 }
 
 public fn close_gui(gui_t app)
