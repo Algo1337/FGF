@@ -1,4 +1,4 @@
-// gcc tests/t.c ../libsamsung/lib/samsung.o -lfgf -lfsl -lfsl_glfw -lGL -lm -w $(python3-config --cflags --embed --ldflags)
+// gcc tests/t.c -o t ../libsamsung/lib/samsung.o -lfgf -lfsl -lfsl_glfw -lGL -lm -w $(python3-config --cflags --embed --ldflags) -ggdb && ./t
 
 #include <fsl.h>
 #include <samsung.h>
@@ -77,6 +77,15 @@ void textfield_on_click(control_t c)
     _APP_->controls[1]->sig = true;
 }
 
+int _safe_block_samsung_connect(samsung_tv tv, string ip)
+{
+    recoverable(_safe_block_samsung_connect, &tv, ip);
+    if(__SEGFAULT__)
+    { println("FAILED, SEG FAULT CAUGHT"); return -1; }
+
+    return samsung_tv_init(&tv, "/home/algo/tv-token.txt", ip);
+}
+
 samsung_tv tv;
 void connect_on_click(control_t c)
 {
@@ -90,8 +99,11 @@ void connect_on_click(control_t c)
     if(str_cmp(_APP_->controls[_APP_->cc - 1]->buffer, "Connect"))
     {
         _printf("[ + ] Attempting to connect to SamsungTV: %s\n", _APP_->controls[_APP_->cc - 1]->buffer);
-        if((!tv.connected && !tv.initialized) && samsung_tv_init(&tv, "/home/algo/tv-token.txt", _APP_->controls[1]->buffer) != 0)
+        memzero(&tv, sizeof(tv));
+        if(_safe_block_samsung_connect(tv, _APP_->controls[1]->buffer) != 0) {
+            println("Failed to connect!");
             return;
+        }
 
         memzero(_APP_->controls[_APP_->cc - 1]->buffer, 1024);
         mem_cpy(_APP_->controls[_APP_->cc - 1]->buffer, "Disconnect", 10);
@@ -129,14 +141,6 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
         return;
     }
 
-    if(key == GLFW_KEY_ENTER)
-    {
-        for(int i = 0; _APP_->controls[1]->buffer[i] != '\0'; i++)
-            _APP_->controls[_APP_->cc - 2]->buffer[i] = _APP_->controls[1]->buffer[i];
-
-        return;
-    }
-
     switch(key)
     {
         case GLFW_KEY_UP:
@@ -170,6 +174,15 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
         case GLFW_KEY_HOME:
             samsung_tv_send_key(&tv, "KEY_HOME");
             return;
+    }
+
+
+    if(key == GLFW_KEY_ENTER)
+    {
+        for(int i = 0; _APP_->controls[1]->buffer[i] != '\0'; i++)
+            _APP_->controls[_APP_->cc - 2]->buffer[i] = _APP_->controls[1]->buffer[i];
+
+        return;
     }
 
     if(is_capital_key_pressed(key))
