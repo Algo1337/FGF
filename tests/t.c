@@ -9,8 +9,12 @@ GLFWcursor *hand;
 GLFWcursor *text;
 
 map_t COMMANDS = NULL;
-
+control_t status;
 samsung_tv tv;
+
+#define CONNECTED_STATUS "Status: Connected"
+#define DISCONNECTED_STATUS "Status: Disconnected"
+#define RECONNECTING_STATUS "Status: Reconnecting"
 
 public map_t setup_cmds()
 {
@@ -88,7 +92,7 @@ void connect_on_click(control_t c)
     if(__SEGFAULT__)
     {
         println("FAILED, SEG FAULT CAUGHT");
-        return -1;
+        return;
     }
 
     if(str_cmp(_APP_->controls[_APP_->cc - 1]->buffer, "Connect"))
@@ -104,6 +108,7 @@ void connect_on_click(control_t c)
         mem_cpy(_APP_->controls[_APP_->cc - 1]->buffer, "Disconnect", 10);
         _APP_->controls[_APP_->cc - 1]->location.x -= 10;
         println("[ + ] Connected to TV!");
+        // mem_cpy(status->buffer, CONNECTED_STATUS, sizeof(CONNECTED_STATUS));
     } else if(str_cmp(_APP_->controls[_APP_->cc - 1]->buffer, "Disconnect"))
     {
         println("[ + ] Disconnecting from SamsungTV!");
@@ -114,8 +119,14 @@ void connect_on_click(control_t c)
         _APP_->controls[_APP_->cc - 1]->location.x += 10;
 
         memzero(&tv, sizeof(samsung_tv));
+        // mem_cpy(status->buffer, DISCONNECTED_STATUS, sizeof(DISCONNECTED_STATUS));
     } else {
         println("Something went wrong with this button's handler!");
+        memzero(&tv, sizeof(tv));
+        memzero(_APP_->controls[_APP_->cc - 1]->buffer, 1024);
+        mem_cpy(_APP_->controls[_APP_->cc - 1]->buffer, "Connect", 7);
+        _APP_->controls[_APP_->cc - 1]->location.x += 10;
+        // mem_cpy(_APP_->controls[a->cc - 1] ->buffer, RECONNECTING_STATUS, sizeof(RECONNECTING_STATUS));
     }
 }
 
@@ -128,16 +139,6 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
     }
 
     int len = _str_len(_APP_->controls[1]->buffer);
-    if(key == GLFW_KEY_BACKSPACE)
-    {
-        if(len == 0)
-            return;
-
-        _APP_->controls[1]->buffer[len - 1] = '\0';
-        _APP_->controls[2]->location.x = gui_text_width(_APP_->controls[1]->buffer) + 20;
-        return;
-    }
-
     switch(key)
     {
         case GLFW_KEY_UP:
@@ -170,6 +171,25 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
             return;
         case GLFW_KEY_HOME:
             samsung_tv_send_key(&tv, "KEY_HOME");
+            return;
+        case GLFW_KEY_BACKSPACE:
+            if(mods & GLFW_MOD_CONTROL)
+            {
+                memzero(_APP_->controls[1]->buffer, 1024);
+                _APP_->controls[2]->location.x = _APP_->controls[1]->location.x;
+                return;
+            }
+
+            if(!tv.connected)
+            {
+                if(len == 0)
+                    return;
+
+                _APP_->controls[1]->buffer[len - 1] = '\0';
+                _APP_->controls[2]->location.x = gui_text_width(_APP_->controls[1]->buffer) + 20;
+                return;
+            }
+            samsung_tv_send_key(&tv, "KEY_RETURN");
             return;
     }
 
@@ -209,24 +229,6 @@ void textfield_key_press(gui_t app, control_t c, int key, int scancode, int acti
     _APP_->controls[1]->size.x = gui_text_width(_APP_->controls[1]->buffer);
 }
 
-void _test() { println("Triggered"); }
-int _on_hover(gui_t app, control_t c) { c->sig = true; glfwSetCursor(_APP_->window, hand); return 0; }
-int _on_leave(gui_t app, control_t c)
-{
-    if(c->sig)
-    {
-        glfwSetCursor(_APP_->window, NULL);
-        c->sig = false;
-    } 
-    
-    return 0;
-}
-
-_control controls[] = {
-    {fsl_box, "test_box", (sz_t){100, 10}, (location_t){100, 10}, 0x00FFFFFF, 3, true, 0x00FFFFFF, 0, false, 0, 0, NULL, 0, _test, 0, _on_hover, _on_leave, 0, 0},
-    0
-};
-
 char BUFFER[1024];
 int main()
 {
@@ -237,19 +239,18 @@ int main()
 
     COMMANDS = setup_cmds();
     _PID_ = __syscall__(0, 0, 0, 0, 0, 0, _SYS_GETPID);
-    gui_t a = init_gui(300, 150, "Samsung App", 0x00000000, "assets/fonts/arial.ttf");
+    gui_t a = init_gui(300, 120, "Samsung App", 0x001b1b1b, "/home/algo/Desktop/Projects/FGF/assets/fonts/arial.ttf");
 
     arrow = set_cursor(GLFW_ARROW_CURSOR);
     hand = set_cursor(GLFW_HAND_CURSOR);
     text  = set_cursor(GLFW_IBEAM_CURSOR);
 
-    element_t txtbox = create_textbox("testing", (sz_t){a->size.x - 20, 30}, (location_t){10, 50}, 0x002b2b2b, 0x00FF0000, 8);
+    element_t txtbox = create_textbox("testing", (sz_t){a->size.x - 20, 30}, (location_t){10, 20}, 0x002b2b2b, 0x00FFFFFF, 8);
     append_element(a, txtbox);
 
     memcpy(BUFFER, "IP Address", 10);
     a->controls[1]->buffer = BUFFER;
 
-    set_text_gradient(txtbox, -1, 0x00EF6810);
     set_text_sz(txtbox, get_cursor_position(txtbox));
     a->controls[1]->location = get_default_text_location(txtbox);
     
@@ -274,12 +275,22 @@ int main()
 
     // append_control(a, &controls[0]);
     /* Connect Button */
-    append_control(a, create_control(fsl_box, "connect_btn", (sz_t){a->controls[0]->size.x - 50, a->controls[0]->size.y + 5}, (location_t){a->controls[0]->location.x + 20, a->controls[0]->location.y + a->controls[0]->size.y + 20}, 0x00242424, 8));
+    append_control(a, create_control(fsl_box, "connect_btn", (sz_t){a->controls[0]->size.x - 50, a->controls[0]->size.y + 5}, (location_t){a->controls[0]->location.x + 20, a->controls[0]->location.y + a->controls[0]->size.y + 20}, 0x00230500, 8));
     a->controls[a->cc - 1]->hover_color = 0x00505050;
     append_control(a, create_control(fsl_text, "connect_label", (sz_t){0}, (location_t){110, a->controls[a->cc - 1]->location.y + 10}, 0x00FFFFFF, 0));
     a->controls[a->cc - 1]->buffer = str_dup("Connect");
 
     a->controls[a->cc - 2]->OnClick = connect_on_click;
+
+    // control_t title = create_control(fsl_text, "title", (sz_t){0, 0}, (location_t){40, 15}, 0x00FFFFFF, 0);
+    // title->buffer = "Samsung TV Controller";
+    // title->end_grad = 0x00EF6810;
+    // append_control(a, title);
+
+    // status = create_control(fsl_text, "ststus", (sz_t){0, 0}, (location_t){100, 150}, 0x00FFFFFF, 0);
+    // status->buffer = "Status: N/A";
+    // append_control(a, status);
+
 
     _APP_ = a;
     run_gui(a, NULL);

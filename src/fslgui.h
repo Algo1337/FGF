@@ -60,7 +60,7 @@ typedef struct
 
     void        (*OnKeyPress)();
     void        (*OnKeyRelease)();
-} _control;
+} _control __attribute__((packed));
 
 typedef _control *control_t;
 typedef _control **controls_t;
