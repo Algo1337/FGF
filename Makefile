@@ -27,5 +27,4 @@ compile:
 	cp src/fslgui.h /usr/include/
 
 compile_examples:
-	gcc main.c -lfgf -lfsl -lglfw -lGL -lm -w
-	gcc t.c -lfgf -lfsl -lglfw -lGL -lm -w
+	gcc tests/samsung_app.c -o samsung ../libsamsung/lib/samsung.o -lfgf -lfsl -lfsl_glfw -lGL -lm -w $(python3-config --cflags --embed --ldflags)

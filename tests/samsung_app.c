@@ -239,8 +239,9 @@ int main()
 
     COMMANDS = setup_cmds();
     _PID_ = __syscall__(0, 0, 0, 0, 0, 0, _SYS_GETPID);
-    gui_t a = init_gui(300, 120, "Samsung App", 0x001b1b1b, "/home/algo/Desktop/Projects/FGF/assets/fonts/arial.ttf");
+    gui_t a = init_gui(300, 120, "Samsung App", 0x00000000, "/home/algo/Desktop/Projects/FGF/assets/fonts/arial.ttf");
 
+    toggle_window_front();
     arrow = set_cursor(GLFW_ARROW_CURSOR);
     hand = set_cursor(GLFW_HAND_CURSOR);
     text  = set_cursor(GLFW_IBEAM_CURSOR);
@@ -275,8 +276,9 @@ int main()
 
     // append_control(a, &controls[0]);
     /* Connect Button */
-    append_control(a, create_control(fsl_box, "connect_btn", (sz_t){a->controls[0]->size.x - 50, a->controls[0]->size.y + 5}, (location_t){a->controls[0]->location.x + 20, a->controls[0]->location.y + a->controls[0]->size.y + 20}, 0x00230500, 8));
+    append_control(a, create_control(fsl_box, "connect_btn", (sz_t){a->controls[0]->size.x - 50, a->controls[0]->size.y + 5}, (location_t){a->controls[0]->location.x + 20, a->controls[0]->location.y + a->controls[0]->size.y + 20}, 0x002b2b2b, 8));
     a->controls[a->cc - 1]->hover_color = 0x00505050;
+    
     append_control(a, create_control(fsl_text, "connect_label", (sz_t){0}, (location_t){110, a->controls[a->cc - 1]->location.y + 10}, 0x00FFFFFF, 0));
     a->controls[a->cc - 1]->buffer = str_dup("Connect");
 

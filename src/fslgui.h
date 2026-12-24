@@ -99,9 +99,12 @@ typedef _guiapp App;
 extern int _PID_;
 extern double last_tick;
 extern gui_t _APP_;
+extern int KEEP_WINDOW_UP_FRONT;
 
 #define set_cursor(c) glfwCreateStandardCursor(c)
+
 // init.c
+public fn           toggle_window_front();
 public gui_t        init_gui(int w, int h, const string title, u32 bg, const string font_path);
 public int          find_hovering_control(gui_t app, location_t cursor);
 public int          find_control(gui_t app, string id);

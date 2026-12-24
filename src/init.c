@@ -1,5 +1,13 @@
 #include "fslgui.h"
 
+int KEEP_WINDOW_UP_FRONT = 0;
+
+public fn toggle_window_front()
+{
+    KEEP_WINDOW_UP_FRONT = !KEEP_WINDOW_UP_FRONT;
+    glfwSetWindowAttrib(_APP_->window, GLFW_FLOATING, KEEP_WINDOW_UP_FRONT);
+}
+
 public gui_t init_gui(int w, int h, const string title, u32 bg, const string font_path)
 {
     App a;
