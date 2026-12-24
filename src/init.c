@@ -35,6 +35,8 @@ public gui_t init_gui(int w, int h, const string title, u32 bg, const string fon
     a.controls = allocate(0, sizeof(control_t *));
     a.cc = 0;
 
+    a.cursor = (location_t){0};
+
     if(font_path)
     {
         load_font(font_path);

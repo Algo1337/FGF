@@ -91,6 +91,7 @@ typedef struct
     control_t   focused;
     controls_t  controls;
     len_t       cc; // control count
+    location_t  cursor;
 } _guiapp;
 
 typedef _guiapp *gui_t;

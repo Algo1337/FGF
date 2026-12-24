@@ -13,6 +13,8 @@ public fn handle_window(gui_t a)
     glfwGetCursorPos(a->window, &x, &y);
     u64 xx = (u64)x, yy = (u64)y;
 
+    a->cursor.x = xx; a->cursor.y = yy;
+
     int found = -1;
     for(int i = 0; a->controls[i] != NULL; i++)
     {        
