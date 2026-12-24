@@ -4,8 +4,8 @@
 _control BODY = (_control){
     .type = -1, .id = "APP",
     .location = {0}, .size = {300, 100},
-    .background = 0x00000000, .radius = 0,
-    .visible = true, .color = 0x00000000,
+    .background = 0x002D2926, .radius = 0,
+    .visible = true, .color = 0x002D2926,
     .hover_color = 0, .gradient = 0,
     .end_grad = 0, .sig = 0, .buffer = NULL
 };
@@ -19,7 +19,7 @@ _control TITLE = (_control){
 };
 
 _control LABEL_BG = (_control){
-    .type = fsl_textbox, .id = "bitch_field",
+    .type = fsl_textbox, .id = "label",
     .location = {10, 50}, .size = {280, 30},
     .background = 0x00FFFFFF, .radius = 10,
     .visible = true, .color = 0x00FFFFFF,
