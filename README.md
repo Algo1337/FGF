@@ -3,7 +3,15 @@
     <p>A Graphical User Interface Framework</p>
 </div>
 
-# Install
+# Install Library
+```bash
+sudo apt install build-essential libgl1-mesa-dev libglu1-mesa-dev mesa-common-dev libglfw3-dev libglew-dev -y
+wget https://raw.githubusercontent.com/Algo1337/FGF/refs/heads/main/build/libfgf.a
+wget https://raw.githubusercontent.com/Algo1337/FGF/refs/heads/main/build/libfsl.a
+wget https://raw.githubusercontent.com/Algo1337/FGF/refs/heads/main/build/loader.o
+```
+
+# Install From Source
 ```bash
 sudo git clone https://github.com/algo1337/FGF.git
 cd FGF
