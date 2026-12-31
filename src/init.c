@@ -8,16 +8,24 @@ public fn toggle_window_front()
     glfwSetWindowAttrib(_APP_->window, GLFW_FLOATING, KEEP_WINDOW_UP_FRONT);
 }
 
-public gui_t init_gui(int w, int h, const string title, u32 bg, const string font_path)
+public gui_t init_gui(int w, int h, const string title, u32 bg, const string font_path, int custom_window)
 {
     App a;
     memzero(&a, sizeof(_guiapp));
     if(!glfwInit())
         return NULL;
     
-    glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
-    glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
+    a.size.x = w;
+    a.size.y = h;
+    a.background = bg;
+    a.controls = allocate(0, sizeof(control_t *));
+    a.cc = 0;
+    a.cursor = (location_t){0};
+    if(custom_window) {
+        glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
+    }
 
     a.window = glfwCreateWindow(w, h, title, NULL, NULL);
     if(!a.window)
@@ -32,14 +40,6 @@ public gui_t init_gui(int w, int h, const string title, u32 bg, const string fon
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
-    a.size.x = w;
-    a.size.y = h;
-    a.background = bg;
-    a.controls = allocate(0, sizeof(control_t *));
-    a.cc = 0;
-
-    a.cursor = (location_t){0};
-
     if(font_path)
     {
         load_font(font_path);
@@ -48,6 +48,16 @@ public gui_t init_gui(int w, int h, const string title, u32 bg, const string fon
 
     _APP_ = to_heap(&a, sizeof(_guiapp));
     last_tick = glfwGetTime();
+
+    if(custom_window)
+    {
+        append_control(_APP_, create_control(
+            fsl_box, "cursor", (sz_t){w, 30}, 
+            (location_t){0, 0},
+            0x00FFFFFF, 0
+        ));
+    }
+
     return _APP_;
 }
 

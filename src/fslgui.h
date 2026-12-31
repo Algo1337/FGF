@@ -125,7 +125,7 @@ _control n = (_control){                         \
 
 // init.c
 public fn           toggle_window_front();
-public gui_t        init_gui(int w, int h, const string title, u32 bg, const string font_path);
+public gui_t        init_gui(int w, int h, const string title, u32 bg, const string font_path, int custom_window);
 public int          find_hovering_control(gui_t app, location_t cursor);
 public int          find_control(gui_t app, string id);
 public bool         append_control(gui_t app, control_t c);
