@@ -102,6 +102,25 @@ extern double last_tick;
 extern gui_t _APP_;
 extern int KEEP_WINDOW_UP_FRONT;
 
+#define CTRL(n, t, i, x, y, w, h, bg, r, fg, buf) \
+_control n = (_control){                         \
+    .type = t,                                   \
+    .id = i,                                     \
+    .location = {x, y},                          \
+    .size = {w, h},                              \
+    .background = bg,                            \
+    .radius = r,                                 \
+    .visible = true,                             \
+    .color = fg,                                 \
+    .hover_color = 0,                            \
+    .gradient = 0,                               \
+    .end_grad = 0,                               \
+    .sig = 0,                                    \
+    .buffer = buf,                               \
+    0, 0, 0, 0, 0, 0, 0                          \
+};
+
+
 #define set_cursor(c) glfwCreateStandardCursor(c)
 
 // init.c

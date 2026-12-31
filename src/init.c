@@ -14,8 +14,11 @@ public gui_t init_gui(int w, int h, const string title, u32 bg, const string fon
     memzero(&a, sizeof(_guiapp));
     if(!glfwInit())
         return NULL;
+    
+    glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+    glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
 
-    glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
     a.window = glfwCreateWindow(w, h, title, NULL, NULL);
     if(!a.window)
         return NULL;
